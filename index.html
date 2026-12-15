@@ -814,49 +814,6 @@
       }
       window.__tunnelDebug = { config: TUNNEL_CONFIG, tunnels: tunnelDebug };
 
-      // (B2) 第一站地標：客家起點牌樓（入口意象）
-      const paifang = new THREE.Group();
-      const redMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.72 });
-      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, metalness: 0.2 });
-      const stoneMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 });
-      const base = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.25, 1.4), stoneMat);
-      base.position.set(0, 0.55, 0);
-      base.receiveShadow = true;
-      paifang.add(base);
-
-      [-1.25, 1.25].forEach((px) => {
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.8, 0.45), redMat);
-        pillar.position.set(px, 1.95, 0);
-        pillar.castShadow = true; pillar.receiveShadow = true;
-        paifang.add(pillar);
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.2, 0.62), goldMat);
-        cap.position.set(px, 3.4, 0);
-        paifang.add(cap);
-      });
-
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.45, 0.55), redMat);
-      beam.position.set(0, 3.05, 0);
-      beam.castShadow = true;
-      paifang.add(beam);
-
-      const topRoof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 1.0), roofDarkMat);
-      topRoof.position.set(0, 3.45, 0);
-      topRoof.castShadow = true;
-      paifang.add(topRoof);
-      const roofPeak = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.8, 4), roofDarkMat);
-      roofPeak.position.set(0, 3.95, 0);
-      roofPeak.rotation.y = Math.PI / 4;
-      roofPeak.castShadow = true;
-      paifang.add(roofPeak);
-
-      const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.45, 0.08), goldMat);
-      plaque.position.set(0, 2.45, 0.3);
-      paifang.add(plaque);
-
-      paifang.position.set(-13.2, 0.05, -4.8);
-      paifang.rotation.y = Math.PI * 0.12;
-      dioramaGroup.add(paifang);
-
       // (C) 第二站地標：傳統紅磚客家三合院（加高立體版）
       const sanheyuan = new THREE.Group();
       const brickMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.72 });
