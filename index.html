@@ -72,6 +72,17 @@
       background-color: #fffbeb;
     }
 
+    @media (max-width: 640px) {
+      .marker-label .stand-card { padding: 0.4rem 0.55rem; gap: 0.4rem; border-width: 2px; border-radius: 0.85rem; }
+      .marker-label .stand-card > div:first-child { width: 1.7rem !important; height: 1.7rem !important; font-size: 0.8rem !important; border-radius: 0.6rem !important; }
+      .marker-label .stand-card .font-serif { font-size: 0.74rem !important; line-height: 1.1 !important; }
+      .marker-label .stand-card span { font-size: 9px !important; }
+    }
+    @media (min-width: 641px) and (max-width: 1023px) {
+      .marker-label .stand-card { padding: 0.5rem 0.75rem; }
+      .marker-label .stand-card .font-serif { font-size: 0.88rem; }
+    }
+
     /* 客家花布幾何飾邊 */
     .hakka-border-top {
       background-image: repeating-linear-gradient(
@@ -117,7 +128,7 @@
   <div id="labels-container" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
 
   <!-- ================= 左側全高精緻側邊欄（整合六大站設計與課程資訊） ================= -->
-  <aside class="hidden md:flex fixed left-0 top-[5px] bottom-0 z-20 flex-col w-80 bg-[#f8fafc]/95 backdrop-blur-md shadow-2xl border-r-2 border-[#102a43]/15 pointer-events-auto">
+  <aside class="hidden lg:flex fixed left-0 top-[5px] bottom-0 z-20 flex-col w-72 xl:w-80 bg-[#f8fafc]/95 backdrop-blur-md shadow-2xl border-r-2 border-[#102a43]/15 pointer-events-auto">
     <!-- 側邊欄頂部藍染靛藍與花布紅品牌標題區 -->
     <div class="p-4 bg-gradient-to-br from-[#102a43] via-[#1e3a5f] to-[#2b4c7e] text-white relative overflow-hidden shrink-0 shadow-md">
       <!-- 背景油桐花裝飾水印 -->
@@ -161,26 +172,26 @@
   </aside>
 
   <!-- ================= 頂部標題與三大核心行動按鈕（避開左側全高側邊欄） ================= -->
-  <header class="fixed top-1.5 left-0 md:left-80 right-0 z-30 p-2.5 sm:p-3.5 flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-2.5 pointer-events-none">
+  <header class="fixed top-1.5 left-0 lg:left-72 xl:left-80 right-0 z-30 p-2 sm:p-3 lg:p-3.5 flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-2 pointer-events-none">
     <!-- 左上精簡操作提示卡片 -->
-    <div class="glass-panel rounded-2xl px-3.5 py-2 shadow-lg flex items-center justify-between sm:justify-start gap-2.5 pointer-events-auto border-l-4 border-[#b91c1c]">
+    <div class="glass-panel rounded-2xl px-3 sm:px-3.5 py-2 shadow-lg flex items-center justify-between sm:justify-start gap-2.5 pointer-events-auto border-l-4 border-[#b91c1c] max-w-full">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <h2 class="text-sm sm:text-base font-serif font-black text-[#102a43] tracking-wide truncate md:hidden">
+          <h2 class="text-[13px] sm:text-base font-serif font-black text-[#102a43] tracking-wide truncate lg:hidden">
             𠊎未來个頭路——客語職涯任務闖關
           </h2>
-          <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-black text-[#102a43]">
+          <span class="hidden lg:inline-flex items-center gap-1.5 text-xs font-black text-[#102a43]">
             <i class="fa-solid fa-train-subway text-[#ea580c]"></i> 苗栗客庄 3D 微縮鐵道巡禮
           </span>
         </div>
-        <p class="text-[11px] text-slate-600 truncate">
-          單指拖曳旋轉 3D 客庄・雙指/滾輪縮放・自強號沿第一站至第六站巡禮
+        <p class="text-[10px] sm:text-[11px] text-slate-600 leading-snug sm:truncate">
+          拖曳旋轉 3D 客庄・滾輪/雙指縮放・自強號沿第一站至第六站巡禮
         </p>
       </div>
     </div>
 
     <!-- 右上三大核心學習資源按鈕（1.導覽教學影片 → 2.線上學習網站 → 3.課後遊戲評量）+ 地圖控制 -->
-    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5 xl:pb-0">
+    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5 xl:pb-0 -mx-0.5 px-0.5">
       <!-- 1. 導覽教學影片 -->
       <a href="https://youtu.be/KaVKydWiKMU" target="_blank" rel="noopener noreferrer"
          class="shrink-0 bg-gradient-to-r from-[#1e3a5f] to-[#102a43] hover:from-[#102a43] hover:to-slate-900 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 border border-sky-300/30">
@@ -218,31 +229,31 @@
     </div>
   </header>
 
-  <!-- 手機版底部站點快捷列 -->
-  <div class="md:hidden fixed bottom-16 left-0 right-0 z-20 px-2.5 pointer-events-none">
-    <div id="mobile-module-bar" class="flex gap-2 overflow-x-auto pb-1 pointer-events-auto no-scrollbar">
+  <!-- 手機/平板底部站點快捷列 -->
+  <div class="lg:hidden fixed bottom-[4.5rem] sm:bottom-16 left-0 right-0 z-20 px-2.5 pointer-events-none">
+    <div id="mobile-module-bar" class="flex gap-2 overflow-x-auto pb-1 pointer-events-auto no-scrollbar snap-x snap-mandatory">
       <!-- 由 JS 動態生成 -->
     </div>
   </div>
 
   <!-- ================= 站點詳細資訊卡片（Modal / 右側浮動抽屜） ================= -->
-  <div id="info-card" class="hidden fixed inset-x-2.5 bottom-3 md:inset-auto md:right-4 md:top-24 md:w-[25rem] z-30 glass-panel rounded-3xl shadow-2xl border-2 border-[#102a43] overflow-hidden transition-all duration-300">
+  <div id="info-card" class="hidden fixed inset-x-2.5 bottom-[4.75rem] sm:bottom-4 md:inset-auto md:right-3 lg:right-4 md:top-24 md:bottom-auto md:w-[22rem] lg:w-[25rem] z-30 glass-panel rounded-3xl shadow-2xl border-2 border-[#102a43] overflow-hidden transition-all duration-300">
     <!-- 卡片頂部色帶 -->
-    <div id="info-card-header" class="bg-gradient-to-r from-[#102a43] to-[#1e3a5f] px-5 py-4 text-white flex justify-between items-start">
-      <div>
-        <div class="flex items-center gap-2 mb-1">
+    <div id="info-card-header" class="bg-gradient-to-r from-[#102a43] to-[#1e3a5f] px-4 sm:px-5 py-3.5 sm:py-4 text-white flex justify-between items-start gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 mb-1 flex-wrap">
           <span id="info-step-badge" class="px-2.5 py-0.5 text-xs font-black bg-[#b91c1c] text-white rounded-full shadow-xs">第一站</span>
           <span id="info-tag-badge" class="px-2 py-0.5 text-[11px] font-bold bg-white/15 text-amber-200 rounded-md">專案核心</span>
         </div>
-        <h2 id="info-title" class="text-lg sm:text-xl font-serif font-black tracking-wide">專案概述與痛點</h2>
+        <h2 id="info-title" class="text-base sm:text-xl font-serif font-black tracking-wide leading-snug">專案概述與痛點</h2>
       </div>
-      <button onclick="closeInfoCard()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm transition cursor-pointer">
+      <button onclick="closeInfoCard()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm transition cursor-pointer shrink-0">
         ✕
       </button>
     </div>
 
     <!-- 卡片內容區 -->
-    <div class="p-4 sm:p-5 space-y-3.5 max-h-[62vh] overflow-y-auto bg-white/95">
+    <div class="p-3.5 sm:p-5 space-y-3 sm:space-y-3.5 max-h-[45vh] sm:max-h-[55vh] md:max-h-[62vh] overflow-y-auto bg-white/95">
       <p id="info-summary" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium bg-sky-50/80 p-3 rounded-xl border border-sky-200/70"></p>
 
       <!-- 核心設計亮點列表 -->
@@ -267,14 +278,14 @@
       <div id="info-extra-link-container" class="hidden"></div>
 
       <!-- 底部切換與語音操作按鈕 -->
-      <div class="flex items-center gap-2 pt-1">
-        <button onclick="prevModule()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-[#102a43] font-bold rounded-xl text-xs transition cursor-pointer">
+      <div class="flex items-center gap-1.5 sm:gap-2 pt-1">
+        <button onclick="prevModule()" class="px-2.5 sm:px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-[#102a43] font-bold rounded-xl text-[11px] sm:text-xs transition cursor-pointer shrink-0">
           ← 上一站
         </button>
-        <button onclick="speakCurrentModule()" class="flex-1 bg-[#1e3a5f] hover:bg-[#102a43] text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer">
-          <span>🗣️</span> 語音朗讀
+        <button onclick="speakCurrentModule()" class="flex-1 bg-[#1e3a5f] hover:bg-[#102a43] text-white font-bold py-2.5 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer min-w-0">
+          <span>🗣️</span> <span class="truncate">語音朗讀</span>
         </button>
-        <button onclick="nextModule()" class="px-3 py-2.5 bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold rounded-xl text-xs transition cursor-pointer">
+        <button onclick="nextModule()" class="px-2.5 sm:px-3 py-2.5 bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold rounded-xl text-[11px] sm:text-xs transition cursor-pointer shrink-0">
           下一站 →
         </button>
       </div>
@@ -282,8 +293,8 @@
   </div>
 
   <!-- ================= 右下角「客語職涯任務服務台 (問答小幫手)」 ================= -->
-  <div class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-30">
-    <div id="chat-window" class="hidden mb-3 w-[calc(100vw-1.5rem)] sm:w-80 glass-panel rounded-3xl shadow-2xl border-2 border-[#102a43] overflow-hidden flex flex-col">
+  <div class="fixed bottom-2 right-2 sm:bottom-4 sm:right-4 z-40">
+    <div id="chat-window" class="hidden mb-2 sm:mb-3 w-[min(20rem,calc(100vw-1rem))] sm:w-80 glass-panel rounded-3xl shadow-2xl border-2 border-[#102a43] overflow-hidden flex flex-col">
       <div class="bg-gradient-to-r from-[#102a43] to-[#1e3a5f] px-4 py-3 text-white flex justify-between items-center">
         <div class="flex items-center gap-2">
           <span class="text-lg">🌸</span>
@@ -315,15 +326,15 @@
       </form>
     </div>
 
-    <button onclick="toggleChat()" class="ml-auto bg-gradient-to-r from-[#102a43] to-[#1e3a5f] hover:from-[#b91c1c] hover:to-[#dc2626] text-white font-bold px-4 py-3 rounded-full shadow-xl flex items-center gap-2 transition transform hover:scale-105 active:scale-95 border-2 border-amber-300/60 cursor-pointer">
+    <button onclick="toggleChat()" class="ml-auto bg-gradient-to-r from-[#102a43] to-[#1e3a5f] hover:from-[#b91c1c] hover:to-[#dc2626] text-white font-bold px-3 sm:px-4 py-2.5 sm:py-3 rounded-full shadow-xl flex items-center gap-2 transition transform hover:scale-105 active:scale-95 border-2 border-amber-300/60 cursor-pointer">
       <span class="text-base">💬</span>
-      <span class="text-xs sm:text-sm">客語任務服務台</span>
+      <span class="text-[11px] sm:text-sm">客語任務服務台</span>
     </button>
   </div>
 
   <!-- 底部鐵道路線指示器（避開左側全高側邊欄） -->
-  <div class="hidden sm:flex fixed bottom-4 left-4 md:left-[21rem] z-20 glass-panel rounded-2xl px-3.5 py-2 shadow-md items-center gap-2 text-xs font-bold text-[#102a43] pointer-events-none border border-[#102a43]/15">
-    <span class="text-[#b91c1c]">🚆 自強號鐵道：隧道出口 → 第一站至第六站 → 隧道入口</span>
+  <div class="hidden lg:flex fixed bottom-4 left-4 lg:left-[19.5rem] xl:left-[21rem] z-20 glass-panel rounded-2xl px-3.5 py-2 shadow-md items-center gap-2 text-[11px] lg:text-xs font-bold text-[#102a43] pointer-events-none border border-[#102a43]/15 max-w-[calc(100vw-2rem)] lg:max-w-none">
+    <span class="text-[#b91c1c] truncate">🚆 自強號鐵道：隧道出口 → 第一站至第六站 → 隧道入口</span>
   </div>
 
   <!-- ================= Three.js 3D 場景與互動邏輯 ================= -->
@@ -473,7 +484,8 @@
     // 相機球座標控制變數
     let isDragging = false;
     let prevPointer = { x: 0, y: 0 };
-    let spherical = { radius: 34, theta: 0.08, phi: 0.92 };
+    const initialRadius = window.innerWidth < 640 ? 40 : (window.innerWidth < 1024 ? 36 : 34);
+    let spherical = { radius: initialRadius, theta: 0.08, phi: 0.92 };
     let targetLookAt = new THREE.Vector3(0.5, 1.5, 1);
     let currentLookAt = new THREE.Vector3(0.5, 1.5, 1);
 
@@ -481,8 +493,8 @@
     window.addEventListener('load', () => {
       try {
         init3DScene();
-        buildMiaoli3DDiorama();
         buildLearningRoute3D();
+        buildMiaoli3DDiorama();
         create3DStandLabels();
         renderSidebarAndMobileBar();
         setupCameraControls();
@@ -556,69 +568,368 @@
 
       // (B) 起伏翠綠茶園梯田山丘（包含起點與終點隧道覆蓋山體）
       const hillSpecs = [
-        { x: -15.5, y: 2.3, z: -9.5, r: 4.6, color: 0x34d399 }, // 隧道出口上方山丘
-        { x: -9.5, y: 1.7, z: -10.5, r: 4.0, color: 0x4ade80 },
-        { x: 5.5, y: 2.4, z: 8.5, r: 4.5, color: 0x22c55e },    // 茶園梯田主山丘
-        { x: 9.2, y: 1.8, z: 9.8, r: 3.4, color: 0x4ade80 },
-        { x: 19.5, y: 2.3, z: 7.5, r: 4.6, color: 0x34d399 },   // 隧道入口上方山丘
-        { x: 14.5, y: 1.9, z: -9.5, r: 4.2, color: 0x22c55e }
+        { name: 'hill-start-tunnel', x: -15.5, y: 2.3, z: -9.5, r: 4.6, color: 0x34d399 }, // 隧道出口上方山丘
+        { name: 'hill-north-ridge',  x: -9.5,  y: 1.7, z: -10.5, r: 4.0, color: 0x4ade80 },
+        { name: 'hill-tea-garden-s3s4', x: 5.5, y: 2.4, z: 8.5, r: 4.5, color: 0x22c55e }, // 第3-4站間茶園梯田主山丘（火車隧道）
+        { name: 'hill-tea-garden-side', x: 9.2, y: 1.8, z: 9.8, r: 3.4, color: 0x4ade80 },
+        { name: 'hill-end-tunnel',   x: 19.5, y: 2.3, z: 7.5, r: 4.6, color: 0x34d399 },   // 隧道入口上方山丘
+        { name: 'hill-east-ridge',   x: 14.5, y: 1.9, z: -9.5, r: 4.2, color: 0x22c55e }
       ];
 
+      // ===== 火車隧道參數（可調） =====
+      // 規則：軌道進入「綠色山體」=> 建入口；離開「綠色山體」=> 建出口
+      const TUNNEL_CONFIG = {
+        trainWidth: 1.0,           // 車體參考寬
+        trainHeight: 1.35,         // 車體參考高（含車頂）
+        clearanceScale: 1.2,       // 淨空比火車寬高多留 20%
+        portalInset: 0.35,         // 洞門嵌入山坡量（0.2~0.5）
+        portalForwardOffset: 0.15, // 洞門沿軌道前後微調（正=往行進方向）
+        portalDepth: 0.55,         // 洞門厚度
+        innerWallPadding: 0.08,    // 內壁比通道略大，避免縫隙
+        minTunnelSpanT: 0.008      // 過短交會區段忽略（避免雜訊）
+      };
+
+      function getTrackSample(t) {
+        const p = railwayCurve.getPointAt(t);
+        const tan = railwayCurve.getTangentAt(t).normalize();
+        const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        return { p, tan, right };
+      }
+
+      function pointInsideHillWorld(hillMesh, worldPoint) {
+        const inv = new THREE.Matrix4().copy(hillMesh.matrixWorld).invert();
+        const local = worldPoint.clone().applyMatrix4(inv);
+        const r = hillMesh.geometry.parameters.radius;
+        return (local.x * local.x + local.y * local.y + local.z * local.z) <= (r * r);
+      }
+
+      function isGreenHillMesh(mesh) {
+        const c = mesh.material && mesh.material.color;
+        if (!c) return false;
+        // 綠色物體判定（山丘材質偏綠）
+        return c.g > c.r + 0.05 && c.g > 0.25;
+      }
+
+      function findTrackIntervalsInsideHill(hillMesh, curve, tStart = 0.03, tEnd = 0.97, steps = 700) {
+        const intervals = [];
+        let insidePrev = false;
+        let enterT = null;
+        for (let i = 0; i <= steps; i++) {
+          const t = tStart + (tEnd - tStart) * (i / steps);
+          const p = curve.getPointAt(t);
+          const inside = pointInsideHillWorld(hillMesh, new THREE.Vector3(p.x, p.y + 0.8, p.z));
+          if (inside && !insidePrev) enterT = t;
+          if (!inside && insidePrev && enterT !== null) {
+            intervals.push({ tEnter: enterT, tExit: t });
+            enterT = null;
+          }
+          insidePrev = inside;
+        }
+        if (insidePrev && enterT !== null) intervals.push({ tEnter, tExit: tEnd });
+        return intervals.filter(it => (it.tExit - it.tEnter) >= TUNNEL_CONFIG.minTunnelSpanT);
+      }
+
+      function carveTunnelIntoHillInterval(hillMesh, curve, interval, config) {
+        const { tEnter, tExit } = interval;
+        const tunnelHalfW = (config.trainWidth * config.clearanceScale) / 2;
+        const tunnelH = (config.trainHeight * config.clearanceScale);
+        const trackBaseY = 0.72;
+
+        const posAttr = hillMesh.geometry.attributes.position;
+        const v = new THREE.Vector3();
+        const worldV = new THREE.Vector3();
+        const invMatrix = new THREE.Matrix4().copy(hillMesh.matrixWorld).invert();
+        const searchMin = Math.max(0, tEnter - 0.03);
+        const searchMax = Math.min(1, tExit + 0.03);
+
+        for (let i = 0; i < posAttr.count; i++) {
+          v.fromBufferAttribute(posAttr, i);
+          worldV.copy(v).applyMatrix4(hillMesh.matrixWorld);
+
+          // 找此頂點對應的軌道最近點（限定在進出區間附近）
+          let nearestT = tEnter, nearestD = Infinity;
+          const localSteps = 120;
+          for (let j = 0; j <= localSteps; j++) {
+            const tt = searchMin + (searchMax - searchMin) * (j / localSteps);
+            const cp = curve.getPointAt(tt);
+            const dx = worldV.x - cp.x;
+            const dz = worldV.z - cp.z;
+            const d = dx * dx + dz * dz;
+            if (d < nearestD) { nearestD = d; nearestT = tt; }
+          }
+
+          const sample = getTrackSample(nearestT);
+          const rel = worldV.clone().sub(sample.p);
+          const lateral = rel.dot(sample.right);
+          const vertical = worldV.y - trackBaseY;
+          const insideCorridor = Math.abs(lateral) < tunnelHalfW && vertical > -0.25 && vertical < tunnelH;
+          if (!insideCorridor) continue;
+
+          const sideSign = lateral >= 0 ? 1 : -1;
+          const absLat = Math.abs(lateral);
+          const toSide = tunnelHalfW - absLat;
+          const toTop = tunnelH - vertical;
+          const newWorld = worldV.clone();
+
+          if (vertical < 0.15) {
+            newWorld.copy(sample.p).addScaledVector(sample.right, sideSign * (tunnelHalfW - 0.02));
+            newWorld.y = trackBaseY + 0.02;
+          } else if (toTop < toSide) {
+            newWorld.y = trackBaseY + tunnelH - 0.02;
+            newWorld.x = sample.p.x + sample.right.x * lateral * 0.85;
+            newWorld.z = sample.p.z + sample.right.z * lateral * 0.85;
+          } else {
+            newWorld.copy(sample.p).addScaledVector(sample.right, sideSign * (tunnelHalfW - 0.02));
+            newWorld.y = Math.max(trackBaseY + 0.05, worldV.y);
+          }
+
+          // 通道中心區直接壓低，確保形成可見穿透洞口
+          if (absLat < tunnelHalfW * 0.55 && vertical < tunnelH * 0.75) {
+            newWorld.y = 0.15;
+          }
+
+          newWorld.applyMatrix4(invMatrix);
+          posAttr.setXYZ(i, newWorld.x, newWorld.y, newWorld.z);
+        }
+
+        posAttr.needsUpdate = true;
+        hillMesh.geometry.computeVertexNormals();
+        return { tEnter, tExit, tunnelHalfW, tunnelH, trackBaseY };
+      }
+
+      function addTunnelPortalAndWalls(curve, info, config, parentGroup) {
+        const { tEnter, tExit, tunnelHalfW, tunnelH, trackBaseY } = info;
+        const portalW = tunnelHalfW * 2 + 0.45;
+        const portalH = tunnelH + 0.35;
+
+        const makePortal = (t, isEntrance) => {
+          const sample = getTrackSample(t);
+          const portal = new THREE.Group();
+          const stoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
+          const darkMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.95 });
+          const frameMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.85 });
+
+          const wingGeo = new THREE.BoxGeometry(0.7, portalH + 0.4, config.portalDepth);
+          const leftWing = new THREE.Mesh(wingGeo, stoneMat);
+          leftWing.position.set(-(portalW / 2 + 0.35), (portalH + 0.4) / 2 - 0.1, 0);
+          leftWing.castShadow = true; leftWing.receiveShadow = true;
+          portal.add(leftWing);
+          const rightWing = new THREE.Mesh(wingGeo, stoneMat);
+          rightWing.position.set((portalW / 2 + 0.35), (portalH + 0.4) / 2 - 0.1, 0);
+          rightWing.castShadow = true; rightWing.receiveShadow = true;
+          portal.add(rightWing);
+
+          const lintel = new THREE.Mesh(new THREE.BoxGeometry(portalW + 1.5, 0.55, config.portalDepth + 0.05), stoneMat);
+          lintel.position.set(0, portalH + 0.1, 0);
+          lintel.castShadow = true; lintel.receiveShadow = true;
+          portal.add(lintel);
+
+          const archOuter = new THREE.Mesh(new THREE.RingGeometry(tunnelHalfW + 0.05, tunnelHalfW + 0.28, 24, 1, 0, Math.PI), frameMat);
+          archOuter.position.set(0, 0.02, config.portalDepth / 2 + 0.01);
+          portal.add(archOuter);
+
+          const mouth = new THREE.Mesh(new THREE.PlaneGeometry(tunnelHalfW * 2, tunnelH), new THREE.MeshBasicMaterial({ color: 0x1c1917, side: THREE.DoubleSide }));
+          mouth.position.set(0, tunnelH / 2, -0.02);
+          portal.add(mouth);
+
+          portal.position.copy(sample.p);
+          portal.position.y = trackBaseY - 0.05;
+          portal.rotation.y = Math.atan2(sample.tan.x, sample.tan.z);
+          const inward = isEntrance ? 1 : -1; // 入口往前嵌入山體，出口往後嵌入山體
+          portal.position.addScaledVector(sample.tan, inward * (config.portalInset - config.portalForwardOffset));
+          parentGroup.add(portal);
+        };
+
+        makePortal(tEnter, true);  // 進入綠色物體 -> 入口
+        makePortal(tExit, false);  // 離開綠色物體 -> 出口
+
+        // 內壁（中空拱形通道）
+        const innerGroup = new THREE.Group();
+        const innerSteps = 28;
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 1, side: THREE.DoubleSide });
+        for (let i = 0; i < innerSteps; i++) {
+          const t0 = tEnter + (tExit - tEnter) * (i / innerSteps);
+          const t1 = tEnter + (tExit - tEnter) * ((i + 1) / innerSteps);
+          const s0 = getTrackSample(t0);
+          const s1 = getTrackSample(t1);
+          const w = tunnelHalfW + config.innerWallPadding;
+          const h = tunnelH + config.innerWallPadding;
+          const segLen = s0.p.distanceTo(s1.p) + 0.05;
+          const mid = s0.p.clone().add(s1.p).multiplyScalar(0.5);
+          const yaw = Math.atan2((s1.p.x - s0.p.x), (s1.p.z - s0.p.z));
+
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(w * 2, 0.18, segLen), wallMat);
+          seg.position.set(mid.x, trackBaseY + h, mid.z);
+          seg.rotation.y = yaw;
+          innerGroup.add(seg);
+
+          const sideVec = new THREE.Vector3(-(s1.p.z - s0.p.z), 0, (s1.p.x - s0.p.x)).normalize();
+          const lWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, h, segLen), wallMat);
+          const lPos = mid.clone().addScaledVector(sideVec, w);
+          lWall.position.set(lPos.x, trackBaseY + h / 2, lPos.z);
+          lWall.rotation.y = yaw;
+          innerGroup.add(lWall);
+
+          const rWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, h, segLen), wallMat);
+          const rPos = mid.clone().addScaledVector(sideVec, -w);
+          rWall.position.set(rPos.x, trackBaseY + h / 2, rPos.z);
+          rWall.rotation.y = yaw;
+          innerGroup.add(rWall);
+        }
+        parentGroup.add(innerGroup);
+      }
+
+      const hillMeshes = {};
       hillSpecs.forEach(h => {
         const hill = new THREE.Mesh(
-          new THREE.SphereGeometry(h.r, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+          new THREE.SphereGeometry(h.r, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.52),
           new THREE.MeshStandardMaterial({ color: h.color, roughness: 0.82 })
         );
+        hill.name = h.name;
         hill.position.set(h.x, 0.4, h.z);
         hill.scale.set(1.15, 0.85, 1.05);
         hill.castShadow = true;
         hill.receiveShadow = true;
+        hill.updateMatrixWorld(true);
         dioramaGroup.add(hill);
+        hillMeshes[h.name] = hill;
       });
 
-      // (C) 第二站地標：傳統紅磚客家三合院
+      // 依顏色判定：火車軌道進入綠色山體 => 開入口；離開綠色山體 => 開出口
+      const tunnelDebug = [];
+      if (railwayCurve) {
+        Object.values(hillMeshes).forEach((hillMesh) => {
+          if (!isGreenHillMesh(hillMesh)) return;
+
+          // 跳過路線起終點既有隧道山體，避免與原本隧道口重複
+          if (hillMesh.name === 'hill-start-tunnel' || hillMesh.name === 'hill-end-tunnel') return;
+
+          const intervals = findTrackIntervalsInsideHill(hillMesh, railwayCurve, 0.03, 0.97, 900);
+          intervals.forEach((interval) => {
+            const info = carveTunnelIntoHillInterval(hillMesh, railwayCurve, interval, TUNNEL_CONFIG);
+            addTunnelPortalAndWalls(railwayCurve, info, TUNNEL_CONFIG, dioramaGroup);
+            tunnelDebug.push({ hillName: hillMesh.name, interval, info });
+          });
+        });
+      }
+      window.__tunnelDebug = { config: TUNNEL_CONFIG, tunnels: tunnelDebug };
+
+      // (C) 第二站地標：傳統紅磚客家三合院（加高立體版）
       const sanheyuan = new THREE.Group();
-      const brickMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 });
+      const brickMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.72 });
       const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
-      const mainHall = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 1.3), brickMat);
-      mainHall.position.set(0, 1.1, -1.0);
-      mainHall.castShadow = true;
+      const wallCreamMat = new THREE.MeshStandardMaterial({ color: 0xf5f5f4, roughness: 0.85 });
+      const woodTrimMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.75 });
+
+      // 基座
+      const yardBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.25, 4.6), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 }));
+      yardBase.position.set(0, 0.52, 0.1);
+      yardBase.receiveShadow = true;
+      sanheyuan.add(yardBase);
+
+      // 正廳（挑高）
+      const mainHall = new THREE.Mesh(new THREE.BoxGeometry(3.6, 2.0, 1.6), brickMat);
+      mainHall.position.set(0, 1.65, -1.1);
+      mainHall.castShadow = true; mainHall.receiveShadow = true;
       sanheyuan.add(mainHall);
-      const mainRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 0.9, 4), roofDarkMat);
-      mainRoof.position.set(0, 2.15, -1.0);
+      const mainHallFront = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.2, 0.08), wallCreamMat);
+      mainHallFront.position.set(0, 1.45, -0.28);
+      sanheyuan.add(mainHallFront);
+      const mainRoof = new THREE.Mesh(new THREE.ConeGeometry(2.9, 1.25, 4), roofDarkMat);
+      mainRoof.position.set(0, 3.2, -1.1);
       mainRoof.rotation.y = Math.PI / 4;
+      mainRoof.castShadow = true;
       sanheyuan.add(mainRoof);
-      [-1.35, 1.35].forEach(lx => {
-        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.05, 2.2), brickMat);
-        wing.position.set(lx, 0.98, 0.5);
-        wing.castShadow = true;
+      const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 2.7), woodTrimMat);
+      ridge.position.set(0, 3.75, -1.1);
+      sanheyuan.add(ridge);
+
+      // 左右橫屋（挑高）
+      [-1.55, 1.55].forEach((lx) => {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.7, 2.8), brickMat);
+        wing.position.set(lx, 1.45, 0.45);
+        wing.castShadow = true; wing.receiveShadow = true;
         sanheyuan.add(wing);
+
+        const wingRoof = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.55, 3.1), roofDarkMat);
+        wingRoof.position.set(lx, 2.45, 0.45);
+        wingRoof.castShadow = true;
+        sanheyuan.add(wingRoof);
+
+        const windowFrame = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.55, 0.55), new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.4 }));
+        windowFrame.position.set(lx > 0 ? 2.08 : -2.08, 1.45, 0.3);
+        sanheyuan.add(windowFrame);
       });
-      sanheyuan.position.set(-7, 0.1, 7.6);
+
+      // 門口小階
+      const steps = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.2, 0.7), new THREE.MeshStandardMaterial({ color: 0xa8a29e, roughness: 0.9 }));
+      steps.position.set(0, 0.7, 0.0);
+      sanheyuan.add(steps);
+
+      sanheyuan.position.set(-7, 0.05, 7.6);
       dioramaGroup.add(sanheyuan);
 
-      // (D) 第三站地標：勝興木造車站
+      // (D) 第三站地標：勝興木造車站（加高立體版）
       const station = new THREE.Group();
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 });
-      const stBody = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.4, 1.6), woodMat);
-      stBody.position.y = 1.15;
-      stBody.castShadow = true;
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.72 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x5b3410, roughness: 0.75 });
+      const stPlatform = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.28, 2.8), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 }));
+      stPlatform.position.set(0, 0.55, 0);
+      stPlatform.receiveShadow = true;
+      station.add(stPlatform);
+
+      const stBody = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.9, 1.8), woodMat);
+      stBody.position.set(0, 1.65, 0);
+      stBody.castShadow = true; stBody.receiveShadow = true;
       station.add(stBody);
-      const stRoof = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.35, 2.1), roofDarkMat);
-      stRoof.position.y = 2.0;
-      station.add(stRoof);
-      station.position.set(0, 0.1, -6.8);
+
+      const stRoofBase = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.25, 2.4), darkWoodMat);
+      stRoofBase.position.set(0, 2.72, 0);
+      stRoofBase.castShadow = true;
+      station.add(stRoofBase);
+      const stRoofTop = new THREE.Mesh(new THREE.ConeGeometry(3.1, 1.1, 4), roofDarkMat);
+      stRoofTop.position.set(0, 3.45, 0);
+      stRoofTop.rotation.y = Math.PI / 4;
+      stRoofTop.castShadow = true;
+      station.add(stRoofTop);
+
+      // 屋簷柱子
+      [[-1.9,-1.0],[1.9,-1.0],[-1.9,1.0],[1.9,1.0]].forEach(([px,pz]) => {
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.6, 8), darkWoodMat);
+        pillar.position.set(px, 1.35, pz);
+        pillar.castShadow = true;
+        station.add(pillar);
+      });
+
+      station.position.set(0, 0.05, -6.8);
       dioramaGroup.add(station);
 
-      // (E) 第五站地標：紅磚龍騰斷橋拱柱
+      // (E) 第五站地標：紅磚龍騰斷橋拱柱（加高立體版）
       const bridgeGroup = new THREE.Group();
-      [-1.8, 0, 1.8].forEach(bx => {
-        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.5, 0.95), brickMat);
-        pillar.position.set(bx, 1.65, 0);
-        pillar.castShadow = true;
+      [-2.2, 0, 2.2].forEach((bx) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.05, 3.4, 1.05), brickMat);
+        pillar.position.set(bx, 2.1, 0);
+        pillar.castShadow = true; pillar.receiveShadow = true;
         bridgeGroup.add(pillar);
+
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.25, 1.25), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.75 }));
+        cap.position.set(bx, 3.9, 0);
+        cap.castShadow = true;
+        bridgeGroup.add(cap);
       });
-      bridgeGroup.position.set(12, 0.1, -6.2);
+      // 斷橋橫樑/殘橋面
+      const brokenBeam = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.28, 0.9), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.8 }));
+      brokenBeam.position.set(0, 3.25, 0);
+      brokenBeam.rotation.z = -0.06;
+      brokenBeam.castShadow = true;
+      bridgeGroup.add(brokenBeam);
+      const brokenBeam2 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.24, 0.8), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.8 }));
+      brokenBeam2.position.set(2.0, 2.85, 0.15);
+      brokenBeam2.rotation.z = 0.22;
+      brokenBeam2.castShadow = true;
+      bridgeGroup.add(brokenBeam2);
+
+      bridgeGroup.position.set(12, 0.05, -6.2);
       dioramaGroup.add(bridgeGroup);
 
       // (F) 盛開的五月雪白色油桐花樹群
@@ -938,23 +1249,35 @@
         `;
         sideList.appendChild(btn);
 
-        // 手機版底部快捷按鈕
+        // 手機/平板底部快捷按鈕
         const mBtn = document.createElement('button');
-        mBtn.className = 'shrink-0 glass-panel px-3 py-2 rounded-xl text-xs font-bold text-[#102a43] shadow-md flex items-center gap-1.5 border border-[#102a43]/20';
+        mBtn.className = 'snap-start shrink-0 glass-panel px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold text-[#102a43] shadow-md flex items-center gap-1.5 border border-[#102a43]/20 active:scale-95 transition';
         mBtn.onclick = () => selectModule(idx, true);
-        mBtn.innerHTML = `<span>${mod.icon}</span><span>${mod.step}：${mod.title}</span>`;
+        mBtn.innerHTML = `<span>${mod.icon}</span><span class="whitespace-nowrap">${mod.step} ${mod.title}</span>`;
         mobileBar.appendChild(mBtn);
       });
     }
 
     // 7. 選擇特定站點並聚焦 3D 鏡頭與資訊卡片
+    function getResponsiveCameraOffsetX() {
+      if (window.innerWidth >= 1280) return -1.5; // xl sidebar
+      if (window.innerWidth >= 1024) return -1.2; // lg sidebar
+      return 0; // mobile/tablet no sidebar
+    }
+
+    function getDefaultRadius() {
+      if (window.innerWidth < 640) return 38;
+      if (window.innerWidth < 1024) return 34;
+      return 34;
+    }
+
     function selectModule(idx, shouldSpeak = false) {
       currentModuleIndex = idx;
       const mod = COURSE_MODULES[idx];
 
-      // 移動 3D 目標視角（稍微向右偏移以避開左側 320px 側邊欄）
-      targetLookAt.set(mod.position.x - 1.5, 1.5, mod.position.z);
-      spherical.radius = 22;
+      // 移動 3D 目標視角（桌機避開左側側邊欄，手機/平板置中）
+      targetLookAt.set(mod.position.x + getResponsiveCameraOffsetX(), 1.5, mod.position.z);
+      spherical.radius = window.innerWidth < 640 ? 26 : 22;
 
       // 高亮立牌與側邊欄卡片
       COURSE_MODULES.forEach((m, i) => {
@@ -1110,8 +1433,9 @@
     }
 
     function resetCamera() {
-      targetLookAt.set(0.5, 1.5, 1);
-      spherical = { radius: 34, theta: 0.08, phi: 0.92 };
+      const offsetX = getResponsiveCameraOffsetX();
+      targetLookAt.set(0.5 + offsetX * 0.4, 1.5, 1);
+      spherical = { radius: getDefaultRadius(), theta: 0.08, phi: 0.92 };
       updateCameraFromSpherical();
     }
 
