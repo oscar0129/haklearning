@@ -956,8 +956,12 @@
       const gatePlaque = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.38, 0.06), gateGold);
       gatePlaque.position.set(0, 2.55, 0.26);
       hakkaGate.add(gatePlaque);
-      hakkaGate.position.set(-11.8, 0.0, -2.2);
-      hakkaGate.rotation.y = 0.35;
+      // 以鐵軌為中心對稱擺放（靠近第一站）
+      const gateT = 0.12;
+      const gateP = railwayCurve.getPointAt(gateT);
+      const gateTan = railwayCurve.getTangentAt(gateT).normalize();
+      hakkaGate.position.set(gateP.x, 0.0, gateP.z);
+      hakkaGate.rotation.y = Math.atan2(gateTan.x, gateTan.z);
       dioramaGroup.add(hakkaGate);
 
       // (F) 盛開的五月雪白色油桐花樹群
