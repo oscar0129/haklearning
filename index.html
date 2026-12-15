@@ -932,6 +932,34 @@
       bridgeGroup.position.set(12, 0.05, -6.2);
       dioramaGroup.add(bridgeGroup);
 
+      // (F2) 第一站地標：客家起點牌樓（簡潔穩定版）
+      const hakkaGate = new THREE.Group();
+      const gateRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.75 });
+      const gateDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
+      const gateGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+      const gateBase = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 }));
+      gateBase.position.set(0, 0.5, 0);
+      hakkaGate.add(gateBase);
+      [-1.0, 1.0].forEach((px) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.38, 2.4, 0.38), gateRed);
+        p.position.set(px, 1.7, 0);
+        p.castShadow = true;
+        hakkaGate.add(p);
+      });
+      const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.35, 0.45), gateRed);
+      gateBeam.position.set(0, 2.75, 0);
+      gateBeam.castShadow = true;
+      hakkaGate.add(gateBeam);
+      const gateRoof = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.16, 0.9), gateDark);
+      gateRoof.position.set(0, 3.05, 0);
+      hakkaGate.add(gateRoof);
+      const gatePlaque = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.06), gateGold);
+      gatePlaque.position.set(0, 2.25, 0.24);
+      hakkaGate.add(gatePlaque);
+      hakkaGate.position.set(-11.8, 0.0, -2.2);
+      hakkaGate.rotation.y = 0.35;
+      dioramaGroup.add(hakkaGate);
+
       // (F) 盛開的五月雪白色油桐花樹群
       const treePositions = [
         [-14.5, -4.5], [-10.5, 1.5], [-4.5, -7.5], [-3.2, 7.8],
