@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>𠊎未來个頭路——客語職涯任務闖關｜3D 互動課程導覽</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #fefce8 100%);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* 3D 浮動立牌樣式（放大高對比版） */
+    .marker-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 15;
+    }
+
+    .marker-label:hover {
+      transform: translate(-50%, -108%) scale(1.1);
+      z-index: 30;
+    }
+
+    .marker-label.active-stand .stand-card {
+      border-color: #b91c1c;
+      box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.85), 0 18px 32px rgba(16, 42, 67, 0.45);
+      background-color: #fffbeb;
+    }
+
+    /* 客家花布幾何飾邊 */
+    .hakka-border-top {
+      background-image: repeating-linear-gradient(
+        90deg,
+        #b91c1c 0px,
+        #b91c1c 16px,
+        #1e3a5f 16px,
+        #1e3a5f 32px,
+        #d97706 32px,
+        #d97706 40px,
+        #ffffff 40px,
+        #ffffff 48px
+      );
+      height: 5px;
+    }
+
+    /* 玻璃擬態卡片 */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgba(241, 245, 249, 0.8); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: rgba(30, 58, 95, 0.35); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(185, 28, 28, 0.55); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="relative text-slate-800">
+
+  <!-- 頂部極簡客家花布幾何飾邊 -->
+  <div class="fixed top-0 left-0 right-0 z-50 hakka-border-top shadow-xs"></div>
+
+  <!-- 3D 苗栗客庄微縮模型畫布 -->
+  <div id="canvas-container"></div>
+
+  <!-- 3D 浮動立牌容器 -->
+  <div id="labels-container" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+  <!-- ================= 左側全高精緻側邊欄（整合六大站設計與課程資訊） ================= -->
+  <aside class="hidden md:flex fixed left-0 top-[5px] bottom-0 z-20 flex-col w-80 bg-[#f8fafc]/95 backdrop-blur-md shadow-2xl border-r-2 border-[#102a43]/15 pointer-events-auto">
+    <!-- 側邊欄頂部藍染靛藍與花布紅品牌標題區 -->
+    <div class="p-4 bg-gradient-to-br from-[#102a43] via-[#1e3a5f] to-[#2b4c7e] text-white relative overflow-hidden shrink-0 shadow-md">
+      <!-- 背景油桐花裝飾水印 -->
+      <svg class="w-24 h-24 text-white/10 absolute -right-4 -bottom-4 pointer-events-none" viewBox="0 0 64 64" fill="currentColor">
+        <path d="M32 10c4 0 7 8 5 16 8-2 16 1 16 5s-8 7-16 5c2 8-1 16-5 16s-7-8-5-16c-8 2-16-1-16-5s8-7 16-5c-2-8 1-16 5-16z"/>
+      </svg>
+      <div class="flex items-center gap-3 relative z-10">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 border border-amber-300/40 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-7 h-7 text-white" viewBox="0 0 64 64" fill="currentColor">
+            <path d="M32 10c4 0 7 8 5 16 8-2 16 1 16 5s-8 7-16 5c2 8-1 16-5 16s-7-8-5-16c-8 2-16-1-16-5s8-7 16-5c-2-8 1-16 5-16z"/>
+            <circle cx="32" cy="31" r="4" fill="#dc2626"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <span class="inline-block px-2 py-0.5 text-[10px] font-black bg-[#b91c1c] text-white rounded-full mb-1 tracking-wider shadow-xs">
+            115 學年度數位學習專案
+          </span>
+          <h1 class="text-base font-serif font-black tracking-wide leading-snug text-white">
+            𠊎未來个頭路
+          </h1>
+          <p class="text-[11px] text-sky-200 truncate">用客語探索職業・表達選擇</p>
+        </div>
+      </div>
+
+      <!-- 課程數據摘要列 -->
+      <div class="mt-3.5 pt-2.5 border-t border-white/15 flex justify-between items-center text-[11px] text-sky-100 relative z-10">
+        <span class="flex items-center gap-1.5 font-bold"><i class="fa-solid fa-train text-amber-300"></i> 站點：第一站 → 第六站</span>
+        <span class="flex items-center gap-1 font-bold text-amber-300"><i class="fa-solid fa-clock"></i> 60 分鐘課程</span>
+      </div>
+    </div>
+
+    <!-- 六大站點卡片清單（可捲動） -->
+    <div id="module-sidebar-list" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#f1f5f9]/85">
+      <!-- 由 JS 動態生成第一站至第六站精緻卡片 -->
+    </div>
+
+    <!-- 側邊欄底部操作提示 -->
+    <div class="p-2.5 bg-white border-t border-slate-200 text-center text-[11px] font-bold text-[#1e3a5f] shrink-0">
+      點擊站點卡片或 3D 立牌展開企劃詳情
+    </div>
+  </aside>
+
+  <!-- ================= 頂部標題與三大核心行動按鈕（避開左側全高側邊欄） ================= -->
+  <header class="fixed top-1.5 left-0 md:left-80 right-0 z-30 p-2.5 sm:p-3.5 flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-2.5 pointer-events-none">
+    <!-- 左上精簡操作提示卡片 -->
+    <div class="glass-panel rounded-2xl px-3.5 py-2 shadow-lg flex items-center justify-between sm:justify-start gap-2.5 pointer-events-auto border-l-4 border-[#b91c1c]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-serif font-black text-[#102a43] tracking-wide truncate md:hidden">
+            𠊎未來个頭路——客語職涯任務闖關
+          </h2>
+          <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-black text-[#102a43]">
+            <i class="fa-solid fa-train-subway text-[#ea580c]"></i> 苗栗客庄 3D 微縮鐵道巡禮
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-600 truncate">
+          單指拖曳旋轉 3D 客庄・雙指/滾輪縮放・自強號沿第一站至第六站巡禮
+        </p>
+      </div>
+    </div>
+
+    <!-- 右上三大核心學習資源按鈕（1.導覽教學影片 → 2.線上學習網站 → 3.課後遊戲評量）+ 地圖控制 -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5 xl:pb-0">
+      <!-- 1. 導覽教學影片 -->
+      <a href="https://youtu.be/KaVKydWiKMU" target="_blank" rel="noopener noreferrer"
+         class="shrink-0 bg-gradient-to-r from-[#1e3a5f] to-[#102a43] hover:from-[#102a43] hover:to-slate-900 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 border border-sky-300/30">
+        <i class="fa-brands fa-youtube text-red-400 text-base"></i>
+        <span>1. 導覽教學影片</span>
+      </a>
+
+      <!-- 2. 線上學習網站 -->
+      <a href="https://haklearning-offfht4v.manus.space/" target="_blank" rel="noopener noreferrer"
+         class="shrink-0 bg-gradient-to-r from-[#b91c1c] to-[#dc2626] hover:from-[#991b1b] hover:to-[#b91c1c] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 border border-amber-300/50">
+        <i class="fa-solid fa-graduation-cap text-amber-300 text-sm"></i>
+        <span>2. 線上學習網站</span>
+      </a>
+
+      <!-- 3. 課後遊戲評量 -->
+      <a href="https://oscar0129.github.io/hakka-monopoly/" target="_blank" rel="noopener noreferrer"
+         class="shrink-0 bg-gradient-to-r from-[#d97706] to-[#ea580c] hover:from-[#b45309] hover:to-[#c2410c] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 border border-yellow-200/50">
+        <i class="fa-solid fa-dice text-yellow-200 text-sm"></i>
+        <span>3. 課後遊戲評量</span>
+      </a>
+
+      <div class="h-6 w-px bg-slate-300 mx-0.5 shrink-0"></div>
+
+      <!-- 總覽探索地圖 -->
+      <button onclick="resetCamera()" class="shrink-0 glass-panel hover:bg-white text-[#102a43] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+        <i class="fa-solid fa-compass text-[#b91c1c]"></i>
+        <span>總覽探索地圖</span>
+      </button>
+
+      <!-- 語音導覽開關 -->
+      <button id="tts-toggle-btn" onclick="toggleTTS()" class="shrink-0 glass-panel hover:bg-white text-[#1e3a5f] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+        <span id="tts-icon">🔊</span>
+        <span id="tts-text">語音：開</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 手機版底部站點快捷列 -->
+  <div class="md:hidden fixed bottom-16 left-0 right-0 z-20 px-2.5 pointer-events-none">
+    <div id="mobile-module-bar" class="flex gap-2 overflow-x-auto pb-1 pointer-events-auto no-scrollbar">
+      <!-- 由 JS 動態生成 -->
+    </div>
+  </div>
+
+  <!-- ================= 站點詳細資訊卡片（Modal / 右側浮動抽屜） ================= -->
+  <div id="info-card" class="hidden fixed inset-x-2.5 bottom-3 md:inset-auto md:right-4 md:top-24 md:w-[25rem] z-30 glass-panel rounded-3xl shadow-2xl border-2 border-[#102a43] overflow-hidden transition-all duration-300">
+    <!-- 卡片頂部色帶 -->
+    <div id="info-card-header" class="bg-gradient-to-r from-[#102a43] to-[#1e3a5f] px-5 py-4 text-white flex justify-between items-start">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span id="info-step-badge" class="px-2.5 py-0.5 text-xs font-black bg-[#b91c1c] text-white rounded-full shadow-xs">第一站</span>
+          <span id="info-tag-badge" class="px-2 py-0.5 text-[11px] font-bold bg-white/15 text-amber-200 rounded-md">專案核心</span>
+        </div>
+        <h2 id="info-title" class="text-lg sm:text-xl font-serif font-black tracking-wide">專案概述與痛點</h2>
+      </div>
+      <button onclick="closeInfoCard()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm transition cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <!-- 卡片內容區 -->
+    <div class="p-4 sm:p-5 space-y-3.5 max-h-[62vh] overflow-y-auto bg-white/95">
+      <p id="info-summary" class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium bg-sky-50/80 p-3 rounded-xl border border-sky-200/70"></p>
+
+      <!-- 核心設計亮點列表 -->
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+        <div class="text-xs font-black text-[#102a43] mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-star text-amber-500"></i>
+          <span>本模組企劃重點與教學設計</span>
+        </div>
+        <ul id="info-highlights" class="space-y-2 text-xs sm:text-sm text-slate-700">
+          <!-- JS 動態填入 -->
+        </ul>
+      </div>
+
+      <!-- 客語例句示範盒 -->
+      <div id="info-hakka-box" class="bg-amber-50 border border-amber-300/80 rounded-2xl p-3">
+        <div class="text-[11px] font-black text-[#b91c1c] mb-1">🗣️ 客語情境例句示範</div>
+        <div id="info-hakka-sentence" class="text-sm font-serif font-bold text-[#102a43]"></div>
+        <div id="info-hakka-meaning" class="text-xs text-slate-600 mt-0.5"></div>
+      </div>
+
+      <!-- 該站專屬連結按鈕（若有） -->
+      <div id="info-extra-link-container" class="hidden"></div>
+
+      <!-- 底部切換與語音操作按鈕 -->
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="prevModule()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-[#102a43] font-bold rounded-xl text-xs transition cursor-pointer">
+          ← 上一站
+        </button>
+        <button onclick="speakCurrentModule()" class="flex-1 bg-[#1e3a5f] hover:bg-[#102a43] text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-md transition cursor-pointer">
+          <span>🗣️</span> 語音朗讀
+        </button>
+        <button onclick="nextModule()" class="px-3 py-2.5 bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold rounded-xl text-xs transition cursor-pointer">
+          下一站 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 右下角「客語職涯任務服務台 (問答小幫手)」 ================= -->
+  <div class="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-30">
+    <div id="chat-window" class="hidden mb-3 w-[calc(100vw-1.5rem)] sm:w-80 glass-panel rounded-3xl shadow-2xl border-2 border-[#102a43] overflow-hidden flex flex-col">
+      <div class="bg-gradient-to-r from-[#102a43] to-[#1e3a5f] px-4 py-3 text-white flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🌸</span>
+          <div>
+            <h3 class="font-bold text-sm">客語職涯任務服務台</h3>
+            <p class="text-[10px] text-sky-200">企劃規格、句型與互動學習問答</p>
+          </div>
+        </div>
+        <button onclick="toggleChat()" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <div id="chat-messages" class="p-3 h-52 overflow-y-auto space-y-2.5 text-xs bg-white/85">
+        <div class="bg-sky-50 border border-sky-200 text-[#102a43] p-2.5 rounded-2xl rounded-tl-none leading-relaxed">
+          👋 <strong>恁仔細！</strong>歡迎來到《𠊎未來个頭路——客語職涯任務闖關》！你可以點選左側或地圖上的<strong>第一站至第六站立牌</strong>觀看台灣自強號列車沿鐵道巡禮，或直接點擊下方按鈕提問喔！
+        </div>
+      </div>
+
+      <!-- 快速提問標籤 -->
+      <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="askQuickQuestion('核心客語句型怎麼說？')" class="shrink-0 px-2.5 py-1 bg-white border border-slate-300 hover:border-[#b91c1c] rounded-full text-[11px] text-[#102a43] font-bold transition cursor-pointer">🗣️ 核心句型</button>
+        <button onclick="askQuickQuestion('60分鐘三個單元如何分配？')" class="shrink-0 px-2.5 py-1 bg-white border border-slate-300 hover:border-[#b91c1c] rounded-full text-[11px] text-[#102a43] font-bold transition cursor-pointer">⏱️ 60分鐘架構</button>
+        <button onclick="askQuickQuestion('10題理解檢核與錯後修正機制？')" class="shrink-0 px-2.5 py-1 bg-white border border-slate-300 hover:border-[#b91c1c] rounded-full text-[11px] text-[#102a43] font-bold transition cursor-pointer">🎯 評量機制</button>
+        <button onclick="askQuickQuestion('製作團隊與分工職責？')" class="shrink-0 px-2.5 py-1 bg-white border border-slate-300 hover:border-[#b91c1c] rounded-full text-[11px] text-[#102a43] font-bold transition cursor-pointer">👥 團隊分工</button>
+      </div>
+
+      <form onsubmit="handleChatSubmit(event)" class="p-2 bg-white border-t border-slate-200 flex gap-1.5">
+        <input id="chat-input" type="text" placeholder="輸入問題，例如：適用對象是誰？" class="flex-1 bg-slate-100 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]">
+        <button type="submit" class="bg-[#b91c1c] hover:bg-[#991b1b] text-white font-bold px-3 py-2 rounded-xl text-xs transition cursor-pointer">送出</button>
+      </form>
+    </div>
+
+    <button onclick="toggleChat()" class="ml-auto bg-gradient-to-r from-[#102a43] to-[#1e3a5f] hover:from-[#b91c1c] hover:to-[#dc2626] text-white font-bold px-4 py-3 rounded-full shadow-xl flex items-center gap-2 transition transform hover:scale-105 active:scale-95 border-2 border-amber-300/60 cursor-pointer">
+      <span class="text-base">💬</span>
+      <span class="text-xs sm:text-sm">客語任務服務台</span>
+    </button>
+  </div>
+
+  <!-- 底部鐵道路線指示器（避開左側全高側邊欄） -->
+  <div class="hidden sm:flex fixed bottom-4 left-4 md:left-[21rem] z-20 glass-panel rounded-2xl px-3.5 py-2 shadow-md items-center gap-2 text-xs font-bold text-[#102a43] pointer-events-none border border-[#102a43]/15">
+    <span class="text-[#b91c1c]">🚆 自強號鐵道：隧道出口 → 第一站至第六站 → 隧道入口</span>
+  </div>
+
+  <!-- ================= Three.js 3D 場景與互動邏輯 ================= -->
+  <script>
+    // 1. 企劃書六大核心模組資料（依第一站至第六站順序排列）
+    const COURSE_MODULES = [
+      {
+        id: 'mod1',
+        step: '第一站',
+        title: '專案概述與痛點',
+        tag: '核心理念',
+        icon: '🧭',
+        landmark: '隧道出口・客庄起點牌樓',
+        position: { x: -13, y: 4.5, z: -7 },
+        cameraOffset: { x: -13, y: 12, z: 7 },
+        summary: '以「未來職涯與工作選擇」為生活情境，讓學習者扮演職涯探索者：先聆聽客語職業對話，再探索語詞、辨識語音、運用句型表達選擇，從「看得懂翻譯」走向「聽得懂、說得出」。',
+        highlights: [
+          '痛點一｜聽力理解仰賴中文翻譯：採「先聽後查證」，拼音與華語翻譯設為可展開的階段性鷹架，隨熟練度逐步撤除。',
+          '痛點二｜詞彙停留在背誦、難連結語境：結合職涯情境、角色插畫、語音與詞義多重連結，採「猜測 → 查證」。',
+          '痛點三｜知道單字卻說不出完整句子：提供「𠊎愛做……，因為……」句型骨架與替換詞語，大幅降低口說產出門檻。'
+        ],
+        hakkaSentence: '𠊎未來个頭路（ngaiˇ vi loiˇ ge teuˇ lu）',
+        hakkaMeaning: '華語釋義：我未來的工作／職業選擇',
+        extraLink: null
+      },
+      {
+        id: 'mod2',
+        step: '第二站',
+        title: '學習對象與目標',
+        tag: '能力指標',
+        icon: '🎯',
+        landmark: '客家紅磚三合院',
+        position: { x: -7, y: 4.8, z: 5 },
+        cameraOffset: { x: -7, y: 13, z: 19 },
+        summary: '適用對象為「客語初學者／國中學生（或大學生）」，具備基礎華語閱讀與電腦／平板操作能力即可，不需任何客語基礎；建議備妥耳機進行聽辨互動。',
+        highlights: [
+          '聽辨與閱讀理解：從 14 段客語職涯情境對話中，辨認人物的職業選擇與關鍵訊息。',
+          '詞彙連結與掌握：理解至少 3 個核心語詞，並連結客語發音、詞形與華語意思。',
+          '句型遷移與表達：運用「𠊎愛做……，因為……」表達個人職業選擇與理由並同儕朗讀。',
+          '自主檢核與遷移：完成 10 題理解檢核與三題反思，能在無中文翻譯的新情境中理解與組句。'
+        ],
+        hakkaSentence: '𠊎愛做先生，因為𠊎盡好教細人仔。',
+        hakkaMeaning: '華語釋義：我想當老師，因為我很喜歡教小朋友。',
+        extraLink: null
+      },
+      {
+        id: 'mod3',
+        step: '第三站',
+        title: '60分鐘課程架構',
+        tag: '三單元路徑',
+        icon: '⏱️',
+        landmark: '勝興木造車站',
+        position: { x: 0, y: 5.2, z: -4 },
+        cameraOffset: { x: 0, y: 13, z: 11 },
+        summary: '總課程時數 60 分鐘，劃分為 3 個單元 × 20 分鐘，依語言習得歷程由「理解輸入」過渡到「語言產出」與「自主檢核」，並設有三大時間檢核點確保教學流暢。',
+        highlights: [
+          '單元一｜情境導入（0–20 分鐘）：觀看 3 分鐘導覽影片、聆聽 14 段情境對話，展開拼音與翻譯核對關鍵訊息。',
+          '單元二｜詞語與句型（20–40 分鐘）：自選至少 3 個核心詞先猜後查、聽音配對、排列/替換組句並兩人互相朗讀轉述。',
+          '單元三｜理解檢核（40–60 分鐘）：完成 10 題跨題型測驗（初答錯誤先看提示再修正）與三題 20 字以上學習心得。'
+        ],
+        hakkaSentence: '先聽兩擺，猜猜佢想愛做麼个頭路？',
+        hakkaMeaning: '華語釋義：先聽兩遍，猜猜他想要做什麼工作？',
+        extraLink: {
+          label: '觀看 3 分鐘導覽教學影片',
+          url: 'https://youtu.be/KaVKydWiKMU',
+          colorClass: 'bg-[#1e3a5f] hover:bg-[#102a43]'
+        }
+      },
+      {
+        id: 'mod4',
+        step: '第四站',
+        title: '互動教材與句型',
+        tag: '網站實作',
+        icon: '💻',
+        landmark: '翠綠茶園梯田山丘',
+        position: { x: 6, y: 5.5, z: 6 },
+        cameraOffset: { x: 6, y: 14, z: 20 },
+        summary: '整合於「𠊎未來个頭路｜客語互動學習」網站，包含網站首頁、企劃書與課程架構、課程說明影片、單元實作展示、學習活動與課後評量、製作歷程六大頁面模組。',
+        highlights: [
+          '情境導入模組：14 段生活化職業對話，支援常速／慢速音檔重播，拼音與華語翻譯可自由展開或收合。',
+          '語詞探索與聽力解鎖：職業與理由詞庫搭配角色圖像線索，聽音辨詞答錯可重聽並獲得局部線索。',
+          '句型骨架實作：透過拖拽排列或替換詞語完成「𠊎愛做……，因為……」並進行口頭朗讀。'
+        ],
+        hakkaSentence: '𠊎愛做遊戲電競手，因為𠊎盡好打電動。',
+        hakkaMeaning: '華語釋義：我想當遊戲電競選手，因為我很喜歡打電動。',
+        extraLink: {
+          label: '立即開啟「𠊎未來个頭路」線上學習網站',
+          url: 'https://haklearning-offfht4v.manus.space/',
+          colorClass: 'bg-[#b91c1c] hover:bg-[#991b1b]'
+        }
+      },
+      {
+        id: 'mod5',
+        step: '第五站',
+        title: '理解檢核與回饋',
+        tag: '評量與大富翁',
+        icon: '🎲',
+        landmark: '紅磚龍騰斷橋',
+        position: { x: 12, y: 5.2, z: -3 },
+        cameraOffset: { x: 12, y: 13, z: 11 },
+        summary: '採用形成性評量與適性回饋層次：答錯不直接揭露答案，而是提供關鍵詞與語音重播引導二次修正，並搭配「客語大富翁」課後小遊戲深化記憶！',
+        highlights: [
+          '10 題跨題型理解檢核：包含聽力 4 題、閱讀 4 題、綜合應用 2 題，清楚區分「作答提示」與「完整解析」。',
+          '四層次適性回饋：初次答對給予鼓勵；初次答錯給線索重聽；二次作答後顯示完整客華對照解析；仍有困難導回複習區。',
+          '課後反思與大富翁遊戲評量：撰寫三題心得（每題至少 20 字），並可遊玩「客語大富翁」趣味闖關驗收成果。'
+        ],
+        hakkaSentence: '再聽一擺最尾一句，想想這同哪種頭路有關？',
+        hakkaMeaning: '華語釋義：再聽一次最後一句，想想這和哪種工作有關？',
+        extraLink: {
+          label: '挑戰「客語大富翁」課後小遊戲評量',
+          url: 'https://oscar0129.github.io/hakka-monopoly/',
+          colorClass: 'bg-[#d97706] hover:bg-[#b45309]'
+        }
+      },
+      {
+        id: 'mod6',
+        step: '第六站',
+        title: '製作規格與分工',
+        tag: '團隊與時程',
+        icon: '🤝',
+        landmark: '隧道入口・油桐花林終點',
+        position: { x: 17, y: 4.6, z: 5 },
+        cameraOffset: { x: 17, y: 12, z: 18 },
+        summary: '115 學年度數位學習內容設計期末專案（期程 11/23 至 12/21），由三位組員分工完成語料錄製、互動網站建置、題庫回饋設計與前導試用修正。',
+        highlights: [
+          '組員 A｜楊采霖（T11455110）：負責客語與教學內容、對話語料、拼音審校與常速／慢速音檔錄製。',
+          '組員 B｜曹桑瑋（T11455116）：負責網站教學互動功能、學習歷程紀錄、10 題題庫與適性回饋規則。',
+          '組員 C｜黃麟雁（T11455109）：負責說明文件與 3 分鐘影片腳本、角色插畫圖卡與簡報整合。',
+          '製作工具矩陣：Google Site、Manus、OBS Studio、Canva、Google Gemini、Excel 協作開發。'
+        ],
+        hakkaSentence: '大自家共下打拚，圓滿完成客語職涯任務！',
+        hakkaMeaning: '華語釋義：大家一起努力，圓滿完成客語職涯任務！',
+        extraLink: null
+      }
+    ];
+
+    // 全域狀態變數
+    let scene, camera, renderer;
+    let routeGroup = null;
+    let trainCars = [];
+    let railwayCurve = null;
+    let trainProgress = 0;
+    let currentModuleIndex = 0;
+    let isTTSEnabled = true;
+    const labelElements = {};
+
+    // 相機球座標控制變數
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
+    let spherical = { radius: 34, theta: 0.08, phi: 0.92 };
+    let targetLookAt = new THREE.Vector3(0.5, 1.5, 1);
+    let currentLookAt = new THREE.Vector3(0.5, 1.5, 1);
+
+    // 初始化應用
+    window.addEventListener('load', () => {
+      try {
+        init3DScene();
+        buildMiaoli3DDiorama();
+        buildLearningRoute3D();
+        create3DStandLabels();
+        renderSidebarAndMobileBar();
+        setupCameraControls();
+        animateLoop();
+      } catch (err) {
+        console.error('3D 初始化錯誤:', err);
+      }
+    });
+
+    // 2. 初始化 Three.js 場景、燈光與鏡頭
+    function init3DScene() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xe0f2fe, 0.0085);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 200);
+      updateCameraFromSpherical();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // 環境柔光與暖陽方向光
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+      dirLight.position.set(22, 36, 20);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 5;
+      dirLight.shadow.camera.far = 90;
+      const d = 28;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      scene.add(dirLight);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    // 3. 建立 3D 微縮苗栗客庄模型世界（黏土與木質立體質感）
+    function buildMiaoli3DDiorama() {
+      const dioramaGroup = new THREE.Group();
+
+      // (A) 圓潤微縮島嶼木質底座與翠綠草地
+      const woodBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(23.5, 24.5, 1.4, 64),
+        new THREE.MeshStandardMaterial({ color: 0x9a6b43, roughness: 0.75 })
+      );
+      woodBase.position.set(2, -0.7, 0);
+      woodBase.receiveShadow = true;
+      dioramaGroup.add(woodBase);
+
+      const grassTop = new THREE.Mesh(
+        new THREE.CylinderGeometry(23.2, 23.4, 0.6, 64),
+        new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.85 })
+      );
+      grassTop.position.set(2, 0.25, 0);
+      grassTop.receiveShadow = true;
+      dioramaGroup.add(grassTop);
+
+      // (B) 起伏翠綠茶園梯田山丘（包含起點與終點隧道覆蓋山體）
+      const hillSpecs = [
+        { x: -15.5, y: 2.3, z: -9.5, r: 4.6, color: 0x34d399 }, // 隧道出口上方山丘
+        { x: -9.5, y: 1.7, z: -10.5, r: 4.0, color: 0x4ade80 },
+        { x: 5.5, y: 2.4, z: 8.5, r: 4.5, color: 0x22c55e },    // 茶園梯田主山丘
+        { x: 9.2, y: 1.8, z: 9.8, r: 3.4, color: 0x4ade80 },
+        { x: 19.5, y: 2.3, z: 7.5, r: 4.6, color: 0x34d399 },   // 隧道入口上方山丘
+        { x: 14.5, y: 1.9, z: -9.5, r: 4.2, color: 0x22c55e }
+      ];
+
+      hillSpecs.forEach(h => {
+        const hill = new THREE.Mesh(
+          new THREE.SphereGeometry(h.r, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52),
+          new THREE.MeshStandardMaterial({ color: h.color, roughness: 0.82 })
+        );
+        hill.position.set(h.x, 0.4, h.z);
+        hill.scale.set(1.15, 0.85, 1.05);
+        hill.castShadow = true;
+        hill.receiveShadow = true;
+        dioramaGroup.add(hill);
+      });
+
+      // (C) 第二站地標：傳統紅磚客家三合院
+      const sanheyuan = new THREE.Group();
+      const brickMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 });
+      const roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+      const mainHall = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 1.3), brickMat);
+      mainHall.position.set(0, 1.1, -1.0);
+      mainHall.castShadow = true;
+      sanheyuan.add(mainHall);
+      const mainRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 0.9, 4), roofDarkMat);
+      mainRoof.position.set(0, 2.15, -1.0);
+      mainRoof.rotation.y = Math.PI / 4;
+      sanheyuan.add(mainRoof);
+      [-1.35, 1.35].forEach(lx => {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.05, 2.2), brickMat);
+        wing.position.set(lx, 0.98, 0.5);
+        wing.castShadow = true;
+        sanheyuan.add(wing);
+      });
+      sanheyuan.position.set(-7, 0.1, 7.6);
+      dioramaGroup.add(sanheyuan);
+
+      // (D) 第三站地標：勝興木造車站
+      const station = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 });
+      const stBody = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.4, 1.6), woodMat);
+      stBody.position.y = 1.15;
+      stBody.castShadow = true;
+      station.add(stBody);
+      const stRoof = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.35, 2.1), roofDarkMat);
+      stRoof.position.y = 2.0;
+      station.add(stRoof);
+      station.position.set(0, 0.1, -6.8);
+      dioramaGroup.add(station);
+
+      // (E) 第五站地標：紅磚龍騰斷橋拱柱
+      const bridgeGroup = new THREE.Group();
+      [-1.8, 0, 1.8].forEach(bx => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.5, 0.95), brickMat);
+        pillar.position.set(bx, 1.65, 0);
+        pillar.castShadow = true;
+        bridgeGroup.add(pillar);
+      });
+      bridgeGroup.position.set(12, 0.1, -6.2);
+      dioramaGroup.add(bridgeGroup);
+
+      // (F) 盛開的五月雪白色油桐花樹群
+      const treePositions = [
+        [-14.5, -4.5], [-10.5, 1.5], [-4.5, -7.5], [-3.2, 7.8],
+        [2.8, 8.2], [3.5, -7.2], [8.8, -6.5], [9.5, 7.2],
+        [15.2, 0.8], [18.5, 2.5], [16.5, -5.5]
+      ];
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+      const blossomWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+      const blossomPinkMat = new THREE.MeshStandardMaterial({ color: 0xfce7f3, roughness: 0.5 });
+
+      treePositions.forEach(([tx, tz], idx) => {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.3, 8), trunkMat);
+        trunk.position.y = 1.05;
+        trunk.castShadow = true;
+        tree.add(trunk);
+
+        const crown = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(1.15, 1),
+          idx % 2 === 0 ? blossomWhiteMat : blossomPinkMat
+        );
+        crown.position.y = 2.15;
+        crown.castShadow = true;
+        tree.add(crown);
+
+        tree.position.set(tx, 0.1, tz);
+        dioramaGroup.add(tree);
+      });
+
+      scene.add(dioramaGroup);
+    }
+
+    // 4. 建立第一站至第六站連續雙軌鐵道、隧道出入口與四節台灣自強號列車
+    function buildLearningRoute3D() {
+      routeGroup = new THREE.Group();
+
+      // 依序貫穿：隧道出口 → 第一站 → 第二站 → 第三站 → 第四站 → 第五站 → 第六站 → 隧道入口
+      const routeControlPoints = [
+        new THREE.Vector3(-15.5, 0.72, -9.5), // 起點：隧道出口
+        new THREE.Vector3(-13.0, 0.72, -7.0), // 第一站
+        new THREE.Vector3(-7.0,  0.72,  5.0), // 第二站
+        new THREE.Vector3(0.0,   0.72, -4.0), // 第三站
+        new THREE.Vector3(6.0,   0.72,  6.0), // 第四站
+        new THREE.Vector3(12.0,  0.72, -3.0), // 第五站
+        new THREE.Vector3(17.0,  0.72,  5.0), // 第六站
+        new THREE.Vector3(19.5,  0.72,  7.5)  // 終點：隧道入口
+      ];
+
+      railwayCurve = new THREE.CatmullRomCurve3(routeControlPoints, false, 'catmullrom', 0.42);
+
+      // (A) 整條連續碎石路基帶
+      const roadbedGeo = new THREE.TubeGeometry(railwayCurve, 220, 0.78, 10, false);
+      roadbedGeo.scale(1, 0.16, 1);
+      const roadbedMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.95 });
+      const roadbedMesh = new THREE.Mesh(roadbedGeo, roadbedMat);
+      roadbedMesh.position.y = 0.56;
+      routeGroup.add(roadbedMesh);
+
+      // (B) 沿整條鐵路密鋪木質枕木與連續雙軌金屬鋼軌
+      const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 });
+      const leftRailPoints = [];
+      const rightRailPoints = [];
+      const trackSamples = 180;
+      const railGauge = 0.36;
+
+      for (let i = 0; i <= trackSamples; i++) {
+        const t = i / trackSamples;
+        const pt = railwayCurve.getPointAt(t);
+        const tangent = railwayCurve.getTangentAt(t).normalize();
+        const rightVec = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+
+        leftRailPoints.push(pt.clone().addScaledVector(rightVec, -railGauge).setY(0.76));
+        rightRailPoints.push(pt.clone().addScaledVector(rightVec, railGauge).setY(0.76));
+
+        const sleeper = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.08, 0.22), sleeperMat);
+        sleeper.position.set(pt.x, 0.68, pt.z);
+        sleeper.rotation.y = Math.atan2(tangent.x, tangent.z);
+        routeGroup.add(sleeper);
+      }
+
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.78, roughness: 0.28 });
+      [leftRailPoints, rightRailPoints].forEach(pts => {
+        const railCurve = new THREE.CatmullRomCurve3(pts);
+        const railGeo = new THREE.TubeGeometry(railCurve, 200, 0.07, 8, false);
+        routeGroup.add(new THREE.Mesh(railGeo, steelMat));
+      });
+
+      // (C) 沿線前進方向金黃箭頭標示
+      const arrowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35 });
+      for (let t = 0.14; t <= 0.88; t += 0.14) {
+        const pt = railwayCurve.getPointAt(t);
+        const tangent = railwayCurve.getTangentAt(t).normalize();
+        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.75, 4), arrowMat);
+        arrow.position.set(pt.x, 1.05, pt.z);
+        arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+        routeGroup.add(arrow);
+      }
+
+      // (D) 建造起點「隧道出口」與終點「隧道入口」紅磚拱門
+      const buildTunnelPortal = (tVal, isExit) => {
+        const portal = new THREE.Group();
+        const pos = railwayCurve.getPointAt(tVal);
+        const tangent = railwayCurve.getTangentAt(tVal).normalize();
+        const brickPortalMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.75 });
+        const darkVoidMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.2, 1.3), brickPortalMat);
+        leftWall.position.set(-0.95, 1.1, 0);
+        portal.add(leftWall);
+
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.2, 1.3), brickPortalMat);
+        rightWall.position.set(0.95, 1.1, 0);
+        portal.add(rightWall);
+
+        const topArch = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.75, 1.35), brickPortalMat);
+        topArch.position.set(0, 2.25, 0);
+        portal.add(topArch);
+
+        const caveVoid = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.9, 0.9), darkVoidMat);
+        caveVoid.position.set(0, 1.0, isExit ? -0.15 : 0.15);
+        portal.add(caveVoid);
+
+        portal.position.set(pos.x, 0.45, pos.z);
+        portal.rotation.y = Math.atan2(tangent.x, tangent.z);
+        routeGroup.add(portal);
+      };
+
+      buildTunnelPortal(0.02, true);  // 第一站前方：隧道出口
+      buildTunnelPortal(0.98, false); // 第六站後方：隧道入口
+
+      // (E) 六大站點月台圓柱與立柱標誌
+      COURSE_MODULES.forEach((mod) => {
+        const platform = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.15, 1.3, 0.45, 24),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
+        );
+        platform.position.set(mod.position.x, 0.75, mod.position.z);
+        platform.receiveShadow = true;
+        routeGroup.add(platform);
+
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(1.18, 0.08, 12, 32),
+          new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(mod.position.x, 0.98, mod.position.z);
+        routeGroup.add(ring);
+
+        const pole = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.08, mod.position.y - 0.8, 12),
+          new THREE.MeshStandardMaterial({ color: 0x102a43, metalness: 0.5 })
+        );
+        pole.position.set(mod.position.x, (mod.position.y + 0.8) / 2, mod.position.z);
+        routeGroup.add(pole);
+      });
+
+      // (F) 建立台灣自強號經典塗裝（米白底＋橘紅／深褐雙色條紋）四節含車頭列車
+      trainCars = [];
+      const creamMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.35 });
+      const orangeMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.4 });
+      const brownMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.45 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.4, roughness: 0.5 });
+      const windowMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.2 });
+
+      for (let c = 0; c < 4; c++) {
+        const carGroup = new THREE.Group();
+        const isHead = (c === 0);
+        const carLength = isHead ? 1.75 : 1.65;
+
+        // 米白色主車廂
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.96, carLength), creamMat);
+        body.position.y = 0.58;
+        body.castShadow = true;
+        carGroup.add(body);
+
+        // 銀灰色車頂與冷氣機組
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.14, carLength * 0.96), roofMat);
+        roof.position.y = 1.12;
+        carGroup.add(roof);
+
+        // 經典自強號亮橘色腰帶
+        const orangeStripe = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.26, carLength + 0.01), orangeMat);
+        orangeStripe.position.y = 0.44;
+        carGroup.add(orangeStripe);
+
+        // 下緣深褐色飾帶
+        const brownStripe = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.14, carLength + 0.01), brownMat);
+        brownStripe.position.y = 0.24;
+        carGroup.add(brownStripe);
+
+        // 兩側車窗條
+        const sideWindows = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.26, carLength * 0.78), windowMat);
+        sideWindows.position.y = 0.76;
+        carGroup.add(sideWindows);
+
+        // 第 1 節車頭專屬流線橘色鼻頭、駕駛艙擋風玻璃與車頭燈
+        if (isHead) {
+          const nose = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.78, 0.36), orangeMat);
+          nose.position.set(0, 0.5, carLength / 2 + 0.14);
+          carGroup.add(nose);
+
+          const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.28, 0.12), windowMat);
+          cabGlass.position.set(0, 0.78, carLength / 2 + 0.28);
+          carGroup.add(cabGlass);
+
+          const headLight = new THREE.Mesh(
+            new THREE.SphereGeometry(0.08, 8, 8),
+            new THREE.MeshBasicMaterial({ color: 0xfef08a })
+          );
+          headLight.position.set(0, 0.42, carLength / 2 + 0.33);
+          carGroup.add(headLight);
+        }
+
+        routeGroup.add(carGroup);
+        trainCars.push(carGroup);
+      }
+
+      scene.add(routeGroup);
+    }
+
+    // 5. 建立 3D 浮動立牌 HTML 元素（放大高對比版）
+    function create3DStandLabels() {
+      const container = document.getElementById('labels-container');
+      container.innerHTML = '';
+
+      COURSE_MODULES.forEach((mod, idx) => {
+        const el = document.createElement('div');
+        el.className = 'marker-label';
+        el.id = `stand-label-${mod.id}`;
+        el.onclick = () => selectModule(idx, true);
+
+        el.innerHTML = `
+          <div class="flex flex-col items-center">
+            <div class="stand-card bg-white border-[3px] border-[#102a43] rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-2.5 whitespace-nowrap transition-all">
+              <div class="w-9 h-9 rounded-xl bg-[#b91c1c] text-white flex items-center justify-center text-base shadow-sm shrink-0">
+                ${mod.icon}
+              </div>
+              <div class="text-left">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-[#102a43] text-amber-300 tracking-wider">${mod.step}</span>
+                  <span class="text-[11px] font-bold text-[#b91c1c]">${mod.tag}</span>
+                </div>
+                <div class="text-sm sm:text-base font-serif font-black text-[#102a43] mt-0.5">${mod.title}</div>
+              </div>
+            </div>
+            <div class="w-1.5 h-4 bg-[#102a43] -mt-0.5"></div>
+            <div class="w-4 h-1.5 bg-black/25 rounded-full blur-[1px]"></div>
+          </div>
+        `;
+
+        container.appendChild(el);
+        labelElements[mod.id] = el;
+      });
+    }
+
+    // 同步更新 3D 立牌在螢幕上的投影座標
+    function update3DLabelsPosition() {
+      COURSE_MODULES.forEach((mod) => {
+        const el = labelElements[mod.id];
+        if (!el) return;
+
+        const worldPos = new THREE.Vector3(mod.position.x, mod.position.y, mod.position.z);
+        worldPos.project(camera);
+
+        if (worldPos.z > 1) {
+          el.style.display = 'none';
+          return;
+        }
+        el.style.display = 'block';
+
+        const x = (worldPos.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-(worldPos.y * 0.5) + 0.5) * window.innerHeight;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+      });
+    }
+
+    // 6. 渲染左側邊欄與手機版底部快捷列（六大站精緻卡片版）
+    function renderSidebarAndMobileBar() {
+      const sideList = document.getElementById('module-sidebar-list');
+      const mobileBar = document.getElementById('mobile-module-bar');
+      sideList.innerHTML = '';
+      mobileBar.innerHTML = '';
+
+      COURSE_MODULES.forEach((mod, idx) => {
+        // 桌面版左側精緻卡片
+        const btn = document.createElement('div');
+        btn.id = `sidebar-btn-${mod.id}`;
+        btn.className = 'group bg-white hover:bg-amber-50/70 border-2 border-slate-200/90 hover:border-[#b91c1c] rounded-2xl p-3 transition-all duration-200 cursor-pointer shadow-xs relative';
+        btn.onclick = () => selectModule(idx, true);
+        btn.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-[#102a43] group-hover:bg-[#b91c1c] text-white flex items-center justify-center text-sm shrink-0 transition-colors shadow-xs">
+                ${mod.icon}
+              </div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-black text-[#b91c1c] tracking-wider block">${mod.step}</span>
+                <h3 class="font-serif font-black text-[#102a43] text-sm truncate group-hover:text-[#b91c1c] transition-colors">${mod.title}</h3>
+              </div>
+            </div>
+            <span class="shrink-0 text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#dbeafe] text-[#102a43] border border-blue-200">
+              ${mod.tag}
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-2 line-clamp-2 leading-relaxed">
+            ${mod.summary}
+          </p>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#1e3a5f] group-hover:text-[#b91c1c]">
+            <span class="truncate text-[10px] text-slate-500"><i class="fa-solid fa-location-dot text-[#b91c1c] mr-1"></i>${mod.landmark}</span>
+            <span class="shrink-0 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+              查看詳情 <i class="fa-solid fa-arrow-right text-[9px]"></i>
+            </span>
+          </div>
+        `;
+        sideList.appendChild(btn);
+
+        // 手機版底部快捷按鈕
+        const mBtn = document.createElement('button');
+        mBtn.className = 'shrink-0 glass-panel px-3 py-2 rounded-xl text-xs font-bold text-[#102a43] shadow-md flex items-center gap-1.5 border border-[#102a43]/20';
+        mBtn.onclick = () => selectModule(idx, true);
+        mBtn.innerHTML = `<span>${mod.icon}</span><span>${mod.step}：${mod.title}</span>`;
+        mobileBar.appendChild(mBtn);
+      });
+    }
+
+    // 7. 選擇特定站點並聚焦 3D 鏡頭與資訊卡片
+    function selectModule(idx, shouldSpeak = false) {
+      currentModuleIndex = idx;
+      const mod = COURSE_MODULES[idx];
+
+      // 移動 3D 目標視角（稍微向右偏移以避開左側 320px 側邊欄）
+      targetLookAt.set(mod.position.x - 1.5, 1.5, mod.position.z);
+      spherical.radius = 22;
+
+      // 高亮立牌與側邊欄卡片
+      COURSE_MODULES.forEach((m, i) => {
+        const stand = document.getElementById(`stand-label-${m.id}`);
+        const sideBtn = document.getElementById(`sidebar-btn-${m.id}`);
+        if (stand) stand.classList.toggle('active-stand', i === idx);
+        if (sideBtn) {
+          sideBtn.classList.toggle('border-[#b91c1c]', i === idx);
+          sideBtn.classList.toggle('bg-amber-50/90', i === idx);
+          sideBtn.classList.toggle('shadow-md', i === idx);
+          if (i === idx) {
+            sideBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+
+      // 更新並顯示詳細資訊卡片
+      document.getElementById('info-step-badge').innerText = mod.step;
+      document.getElementById('info-tag-badge').innerText = mod.tag;
+      document.getElementById('info-title').innerText = mod.title;
+      document.getElementById('info-summary').innerText = mod.summary;
+      document.getElementById('info-hakka-sentence').innerText = mod.hakkaSentence;
+      document.getElementById('info-hakka-meaning').innerText = mod.hakkaMeaning;
+
+      const ul = document.getElementById('info-highlights');
+      ul.innerHTML = mod.highlights.map(item => `
+        <li class="flex items-start gap-2 leading-relaxed">
+          <span class="text-[#b91c1c] font-black mt-0.5">▸</span>
+          <span>${item}</span>
+        </li>
+      `).join('');
+
+      const extraContainer = document.getElementById('info-extra-link-container');
+      if (mod.extraLink) {
+        extraContainer.classList.remove('hidden');
+        extraContainer.innerHTML = `
+          <a href="${mod.extraLink.url}" target="_blank" rel="noopener noreferrer"
+             class="w-full ${mod.extraLink.colorClass} text-white font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>${mod.extraLink.label}</span>
+          </a>
+        `;
+      } else {
+        extraContainer.classList.add('hidden');
+        extraContainer.innerHTML = '';
+      }
+
+      document.getElementById('info-card').classList.remove('hidden');
+
+      if (shouldSpeak && isTTSEnabled) {
+        speakCurrentModule();
+      }
+    }
+
+    function closeInfoCard() {
+      document.getElementById('info-card').classList.add('hidden');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function prevModule() {
+      const nextIdx = (currentModuleIndex - 1 + COURSE_MODULES.length) % COURSE_MODULES.length;
+      selectModule(nextIdx, true);
+    }
+
+    function nextModule() {
+      const nextIdx = (currentModuleIndex + 1) % COURSE_MODULES.length;
+      selectModule(nextIdx, true);
+    }
+
+    // 8. 語音朗讀導覽（TTS）
+    function toggleTTS() {
+      isTTSEnabled = !isTTSEnabled;
+      document.getElementById('tts-icon').innerText = isTTSEnabled ? '🔊' : '🔇';
+      document.getElementById('tts-text').innerText = isTTSEnabled ? '語音：開' : '語音：關';
+      if (!isTTSEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakCurrentModule() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const mod = COURSE_MODULES[currentModuleIndex];
+      const text = `${mod.step}，${mod.title}。${mod.summary}`;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'zh-TW';
+      utterance.rate = 1.05;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // 9. 客語職涯任務服務台（即時問答機器人）
+    function toggleChat() {
+      document.getElementById('chat-window').classList.toggle('hidden');
+    }
+
+    function askQuickQuestion(q) {
+      document.getElementById('chat-input').value = q;
+      handleChatSubmit({ preventDefault: () => {} });
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const question = input.value.trim();
+      if (!question) return;
+
+      appendChatMessage(question, true);
+      input.value = '';
+
+      setTimeout(() => {
+        const reply = generateBotReply(question);
+        appendChatMessage(reply, false);
+      }, 280);
+    }
+
+    function appendChatMessage(text, isUser) {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'ml-auto max-w-[85%] bg-[#102a43] text-white p-2.5 rounded-2xl rounded-tr-none leading-relaxed'
+        : 'bg-sky-50 border border-sky-200 text-[#102a43] p-2.5 rounded-2xl rounded-tl-none leading-relaxed';
+      div.innerHTML = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateBotReply(q) {
+      if (q.includes('句型') || q.includes('怎麼說')) {
+        return '🗣️ 核心表達句型為：<strong>「𠊎愛做……，因為……」</strong>（我想當……，因為……）。例如：<em>「𠊎愛做遊戲電競手，因為𠊎盡好打電動。」</em>';
+      }
+      if (q.includes('60') || q.includes('單元') || q.includes('時間') || q.includes('架構')) {
+        return '⏱️ 總時數 <strong>60 分鐘</strong>分為三單元：<br>① <strong>0–20 分</strong>：情境導入（14 段對話與 3 分鐘導覽影片）<br>② <strong>20–40 分</strong>：詞語猜測查證與句型組句<br>③ <strong>40–60 分</strong>：10 題理解檢核與三題心得反思。';
+      }
+      if (q.includes('評量') || q.includes('測驗') || q.includes('10題') || q.includes('修正')) {
+        return '🎯 理解檢核共 <strong>10 題</strong>（聽力 4、閱讀 4、綜合 2）。初答錯誤時不直接公布答案，而是給予關鍵詞線索重聽，二次作答後才顯示完整解析！課後還可挑戰「客語大富翁」遊戲。';
+      }
+      if (q.includes('團隊') || q.includes('分工') || q.includes('組員')) {
+        return '👥 本專案由 <strong>楊采霖（客語與音檔）</strong>、<strong>曹桑瑋（網站互動與題庫）</strong>、<strong>黃麟雁（說明文件與影片整合）</strong>共同製作！';
+      }
+      if (q.includes('對象') || q.includes('適合')) {
+        return '🎓 適用對象為<strong>客語初學者／國中學生（或大學生）</strong>，具備基礎華語閱讀與電腦/平板操作能力即可，完全不需客語基礎！';
+      }
+      return '🌸 你可以點擊上方按鈕觀看<strong>「1. 導覽教學影片」</strong>、進入<strong>「2. 線上學習網站」</strong>或挑戰<strong>「3. 課後遊戲評量」</strong>，也可以點選左側或地圖上的第一站至第六站立牌查看完整設計內容喔！';
+    }
+
+    // 10. 3D 相機互動控制與動畫主迴圈
+    function updateCameraFromSpherical() {
+      const sinPhi = Math.sin(spherical.phi);
+      camera.position.x = currentLookAt.x + spherical.radius * sinPhi * Math.sin(spherical.theta);
+      camera.position.y = currentLookAt.y + spherical.radius * Math.cos(spherical.phi);
+      camera.position.z = currentLookAt.z + spherical.radius * sinPhi * Math.cos(spherical.theta);
+      camera.lookAt(currentLookAt);
+    }
+
+    function resetCamera() {
+      targetLookAt.set(0.5, 1.5, 1);
+      spherical = { radius: 34, theta: 0.08, phi: 0.92 };
+      updateCameraFromSpherical();
+    }
+
+    function setupCameraControls() {
+      const dom = renderer.domElement;
+
+      dom.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        prevPointer = { x: e.clientX, y: e.clientY };
+
+        spherical.theta -= dx * 0.0065;
+        spherical.phi = Math.max(0.32, Math.min(1.28, spherical.phi - dy * 0.0065));
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        spherical.radius = Math.max(14, Math.min(48, spherical.radius + e.deltaY * 0.02));
+      }, { passive: false });
+    }
+
+    function animateLoop() {
+      requestAnimationFrame(animateLoop);
+
+      // 平滑鏡頭目標過渡
+      currentLookAt.lerp(targetLookAt, 0.08);
+      updateCameraFromSpherical();
+
+      // 台灣自強號四節列車依「隧道出口 → 第一站 → 第二站 → ... → 第六站 → 隧道入口」沿曲線鐵軌行駛
+      if (trainCars.length > 0 && railwayCurve) {
+        trainProgress += 0.0012;
+        if (trainProgress > 1.09) trainProgress = 0;
+
+        const carSpacing = 0.026;
+        trainCars.forEach((car, idx) => {
+          const carT = trainProgress - idx * carSpacing;
+          if (carT < 0.015 || carT > 0.985) {
+            car.visible = false;
+          } else {
+            car.visible = true;
+            const pos = railwayCurve.getPointAt(carT);
+            const tangent = railwayCurve.getTangentAt(carT).normalize();
+            car.position.set(pos.x, 0.75, pos.z);
+            car.rotation.y = Math.atan2(tangent.x, tangent.z);
+          }
+        });
+      }
+
+      update3DLabelsPosition();
+      renderer.render(scene, camera);
+    }
+  </script>
+</body>
+</html>
