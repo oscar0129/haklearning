@@ -594,98 +594,73 @@
       const animalGroup = new THREE.Group();
       animalGroup.name = 'animal-group';
 
-      const mat = (c, r=0.8, m=0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-      const addEye = (g, x, y, z, s=0.028) => {
-        const eye = new THREE.Mesh(new THREE.SphereGeometry(s, 10, 10), mat(0x111827, 0.4));
-        eye.position.set(x,y,z); g.add(eye);
-        const dot = new THREE.Mesh(new THREE.SphereGeometry(s*0.35, 8, 8), mat(0xffffff,0.2));
-        dot.position.set(x + s*0.25, y + s*0.25, z + s*0.7); g.add(dot);
-      };
-
       const makeRabbit = () => {
         const g = new THREE.Group();
-        const white = mat(0xfffbfb,0.85); const pink = mat(0xf9a8d4,0.7); const gray = mat(0xe5e7eb,0.85);
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.34,16,14), white); body.position.y=0.42; body.scale.set(1.15,0.9,1.25); g.add(body);
-        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.2,14,12), gray); chest.position.set(0,0.38,0.18); g.add(chest);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.23,16,14), white); head.position.set(0,0.76,0.22); g.add(head);
-        [-0.09,0.09].forEach((x)=>{ const ear=new THREE.Mesh(new THREE.CapsuleGeometry(0.045,0.24,4,8), white); ear.position.set(x,1.05,0.16); ear.rotation.z=x*0.25; ear.rotation.x=-0.1; g.add(ear);
-          const inner=new THREE.Mesh(new THREE.CapsuleGeometry(0.024,0.16,4,8), pink); inner.position.set(x,1.04,0.19); inner.rotation.z=x*0.25; inner.rotation.x=-0.1; g.add(inner); });
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03,8,8), pink); nose.position.set(0,0.72,0.43); g.add(nose);
-        addEye(g,-0.07,0.8,0.4); addEye(g,0.07,0.8,0.4);
-        const tail = new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10), white); tail.position.set(0,0.42,-0.36); g.add(tail);
-        [[-0.12,0.12,0.12],[0.12,0.12,0.12],[-0.12,0.12,-0.08],[0.12,0.12,-0.08]].forEach(p=>{ const foot=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,10), gray); foot.scale.set(1,0.6,1.4); foot.position.set(...p); g.add(foot); });
+        const white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+        const pink = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.7 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 12), white); body.position.y = 0.45; body.scale.set(1.1,0.9,1.2); g.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), white); head.position.set(0,0.78,0.22); g.add(head);
+        [-0.08,0.08].forEach((x)=>{ const ear=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.32,10), white); ear.position.set(x,1.05,0.18); ear.rotation.z=x*0.3; g.add(ear);
+          const inner=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.03,0.22,10), pink); inner.position.set(x,1.04,0.2); inner.rotation.z=x*0.3; g.add(inner); });
+        const tail = new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10), white); tail.position.set(0,0.45,-0.35); g.add(tail);
         g.userData.kind='rabbit';
         return g;
       };
 
       const makeLeopardCat = () => {
         const g = new THREE.Group();
-        const fur = mat(0xf59e0b,0.86); const pale = mat(0xfde68a,0.82); const spot = mat(0x78350f,0.9);
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.28,16,14), fur); body.scale.set(1.45,0.9,0.95); body.position.y=0.38; g.add(body);
-        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.18,14,12), pale); belly.scale.set(1.3,0.8,0.9); belly.position.set(0.05,0.32,0); g.add(belly);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.2,16,14), fur); head.position.set(0.46,0.48,0); g.add(head);
-        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.11,12,10), pale); muzzle.position.set(0.6,0.43,0); muzzle.scale.set(1.1,0.8,1); g.add(muzzle);
-        [[0.38,0.66,0.09],[0.38,0.66,-0.09]].forEach(p=>{ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.13,4), fur); ear.position.set(...p); ear.rotation.x=0.2; g.add(ear); });
-        addEye(g,0.54,0.53,0.1,0.024); addEye(g,0.54,0.53,-0.1,0.024);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.025,8,8), mat(0x7c2d12,0.7)); nose.position.set(0.7,0.44,0); g.add(nose);
-        [[0.1,0.45,0.2],[-0.1,0.38,0.2],[0.2,0.34,0.18],[-0.02,0.45,-0.2],[0.18,0.36,-0.18],[-0.18,0.33,-0.16]].forEach(p=>{ const s=new THREE.Mesh(new THREE.SphereGeometry(0.038,8,8), spot); s.position.set(p[0],p[1],p[2]); s.scale.set(1.2,0.8,1); g.add(s); });
-        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.5,10), fur); tail.position.set(-0.45,0.45,0); tail.rotation.z=Math.PI/2.4; g.add(tail);
-        [[0.2,0.12,0.12],[0.2,0.12,-0.12],[-0.2,0.12,0.12],[-0.2,0.12,-0.12]].forEach(p=>{ const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.05,0.24,8), fur); leg.position.set(...p); g.add(leg); });
+        const fur = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.85 });
+        const spot = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.32,0.35), fur); body.position.y=0.35; g.add(body);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.24,0.26), fur); head.position.set(0.42,0.45,0); g.add(head);
+        [[-0.1,0.6,0.12],[0.1,0.6,0.12]].forEach(p=>{ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.12,4), fur); ear.position.set(p[0]+0.35,p[1]-0.05,p[2]); g.add(ear); });
+        [[0.1,0.38,0.18],[ -0.15,0.34,0.18],[0.0,0.28,0.18],[-0.05,0.38,-0.18],[0.18,0.3,-0.18]].forEach(p=>{ const s=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,8), spot); s.position.set(p[0],p[1],p[2]); g.add(s); });
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.45,8), fur); tail.position.set(-0.45,0.42,0); tail.rotation.z=Math.PI/2.3; g.add(tail);
         g.userData.kind='leopardCat';
         return g;
       };
 
       const makeBird = () => {
         const g = new THREE.Group();
-        const green = mat(0x22c55e,0.72); const red = mat(0xef4444,0.6); const blue = mat(0x3b82f6,0.62); const yellow = mat(0xfacc15,0.6); const dark = mat(0x14532d,0.8);
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.22,16,14), green); body.scale.set(1.05,1,1.25); body.position.y=0.56; g.add(body);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.14,14,12), green); head.position.set(0,0.8,0.12); g.add(head);
-        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.045,0.14,10), yellow); beak.position.set(0,0.77,0.29); beak.rotation.x=Math.PI/2; g.add(beak);
-        const brow = new THREE.Mesh(new THREE.SphereGeometry(0.055,10,10), red); brow.position.set(0,0.87,0.16); g.add(brow);
-        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055,10,10), yellow); cheek.position.set(0,0.73,0.2); cheek.scale.set(1.2,0.7,0.8); g.add(cheek);
-        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.13,12,10), blue); chest.position.set(0,0.54,0.14); g.add(chest);
-        addEye(g,-0.06,0.82,0.23,0.02); addEye(g,0.06,0.82,0.23,0.02);
-        const wingL = new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8), dark); wingL.scale.set(0.35,0.2,1.4); wingL.position.set(-0.2,0.6,0); g.add(wingL);
-        const wingR = new THREE.Mesh(new THREE.SphereGeometry(0.14,10,8), dark); wingR.scale.set(0.35,0.2,1.4); wingR.position.set(0.2,0.6,0); g.add(wingR);
-        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.08,0.22,8), blue); tail.position.set(0,0.5,-0.24); tail.rotation.x=-Math.PI/2.2; g.add(tail);
+        const green = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
+        const red = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 });
+        const blue = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.6 });
+        const yellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.22,14,12), green); body.scale.set(1.1,1,1.2); body.position.y=0.55; g.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.14,12,10), green); head.position.set(0,0.78,0.12); g.add(head);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04,0.12,8), yellow); beak.position.set(0,0.76,0.28); beak.rotation.x=Math.PI/2; g.add(beak);
+        const brow = new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8), red); brow.position.set(0,0.84,0.18); g.add(brow);
+        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.12,10,10), blue); chest.position.set(0,0.53,0.14); g.add(chest);
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.05,0.18), yellow); wingL.position.set(-0.2,0.58,0); g.add(wingL);
+        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.05,0.18), yellow); wingR.position.set(0.2,0.58,0); g.add(wingR);
         g.userData.kind='bird'; g.userData.wingL=wingL; g.userData.wingR=wingR;
         return g;
       };
 
       const makeMuntjac = () => {
         const g = new THREE.Group();
-        const brown = mat(0x92400e,0.86); const dark = mat(0x78350f,0.9); const cream = mat(0xfef3c7,0.8);
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.34,16,14), brown); body.scale.set(1.25,0.92,1.45); body.position.y=0.52; g.add(body);
-        const belly = new THREE.Mesh(new THREE.SphereGeometry(0.2,12,10), cream); belly.scale.set(1.2,0.8,1.2); belly.position.set(0,0.43,0.05); g.add(belly);
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.14,0.22,10), brown); neck.position.set(0,0.72,0.2); neck.rotation.x=-0.4; g.add(neck);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18,14,12), brown); head.position.set(0,0.84,0.34); g.add(head);
-        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.1,12,10), dark); snout.position.set(0,0.79,0.5); snout.scale.set(0.9,0.7,1.1); g.add(snout);
-        [-0.08,0.08].forEach((x)=>{ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.055,0.16,6), brown); ear.position.set(x,1.0,0.28); ear.rotation.z=x*0.45; ear.rotation.x=-0.2; g.add(ear); });
-        addEye(g,-0.06,0.88,0.46,0.022); addEye(g,0.06,0.88,0.46,0.022);
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03,8,8), mat(0x111827,0.5)); nose.position.set(0,0.8,0.6); g.add(nose);
-        [[-0.13,0.2,-0.16],[0.13,0.2,-0.16],[-0.13,0.2,0.18],[0.13,0.2,0.18]].forEach((p)=>{ const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.035,0.32,8), dark); leg.position.set(p[0],p[1],p[2]); g.add(leg); });
-        const tail = new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8), cream); tail.position.set(0,0.58,-0.45); g.add(tail);
+        const brown = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+        const dark = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.34,14,12), brown); body.scale.set(1.2,0.9,1.4); body.position.y=0.5; g.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18,12,10), brown); head.position.set(0,0.82,0.28); g.add(head);
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10), dark); snout.position.set(0,0.76,0.42); g.add(snout);
+        [-0.06,0.06].forEach((x)=>{ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.14,6), brown); ear.position.set(x,0.98,0.2); ear.rotation.z=x*0.4; g.add(ear); });
+        [[-0.12,0.2,-0.12],[0.12,0.2,-0.12],[-0.12,0.2,0.16],[0.12,0.2,0.16]].forEach((p)=>{ const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.28,8), dark); leg.position.set(p[0],p[1],p[2]); g.add(leg); });
         g.userData.kind='muntjac';
         return g;
       };
 
       const configs = [
         { maker: makeRabbit, x: -9.5, z: -1.5, s: 1.0, rot: 0.8 },
-        { maker: makeRabbit, x: -2.5, z: 2.8, s: 0.9, rot: -0.4 },
-        { maker: makeRabbit, x: 18.5, z: 10.8, s: 0.9, rot: -1.0 },
         { maker: makeLeopardCat, x: 4.0, z: -8.5, s: 1.0, rot: -0.5 },
-        { maker: makeLeopardCat, x: -15.5, z: 3.0, s: 0.85, rot: 1.6 },
         { maker: makeBird, x: 7.0, z: -1.0, s: 1.0, rot: 0.2 },
-        { maker: makeBird, x: -2.0, z: 9.5, s: 0.9, rot: 1.1 },
-        { maker: makeBird, x: 11.5, z: -5.5, s: 0.95, rot: -0.6 },
         { maker: makeMuntjac, x: 16.5, z: -2.0, s: 1.0, rot: 1.2 },
-        { maker: makeMuntjac, x: 1.5, z: -10.5, s: 0.9, rot: 0.3 }
+        { maker: makeRabbit, x: 18.5, z: 10.8, s: 0.9, rot: -1.0 }
       ];
 
       configs.forEach((c, i) => {
         const a = c.maker();
-        const isBird = a.userData.kind === 'bird';
-        a.position.set(c.x, isBird ? 2.2 : 0.62, c.z);
+        a.position.set(c.x, 0.62, c.z);
         a.rotation.y = c.rot;
         a.scale.setScalar(c.s);
         a.userData.baseY = a.position.y;
