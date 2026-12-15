@@ -582,8 +582,8 @@
         trainWidth: 1.0,           // 車體參考寬
         trainHeight: 1.35,         // 車體參考高（含車頂）
         clearanceScale: 1.2,       // 淨空比火車寬高多留 20%
-        portalInset: 0.35,         // 洞門嵌入山坡量（0.2~0.5）
-        portalForwardOffset: 0.15, // 洞門沿軌道前後微調（正=往行進方向）
+        portalInset: 0.05,         // 洞門嵌入山坡量（越大越往山體內）
+        portalForwardOffset: 0.35, // 洞門沿軌道前後微調（正=往行進方向；可把洞口往鐵軌方向拉出）
         portalDepth: 0.55,         // 洞門厚度
         innerWallPadding: 0.08,    // 內壁比通道略大，避免縫隙
         minTunnelSpanT: 0.008      // 過短交會區段忽略（避免雜訊）
@@ -639,8 +639,8 @@
         const v = new THREE.Vector3();
         const worldV = new THREE.Vector3();
         const invMatrix = new THREE.Matrix4().copy(hillMesh.matrixWorld).invert();
-        const searchMin = Math.max(0, tEnter - 0.03);
-        const searchMax = Math.min(1, tExit + 0.03);
+        const searchMin = Math.max(0, tEnter - 0.05);
+        const searchMax = Math.min(1, tExit + 0.05);
 
         for (let i = 0; i < posAttr.count; i++) {
           v.fromBufferAttribute(posAttr, i);
