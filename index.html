@@ -937,24 +937,24 @@
       const gateRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.75 });
       const gateDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 });
       const gateGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
-      const gateBase = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.2, 1.2), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 }));
+      const gateBase = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 1.4), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 }));
       gateBase.position.set(0, 0.5, 0);
       hakkaGate.add(gateBase);
-      [-1.0, 1.0].forEach((px) => {
-        const p = new THREE.Mesh(new THREE.BoxGeometry(0.38, 2.4, 0.38), gateRed);
-        p.position.set(px, 1.7, 0);
+      [-1.6, 1.6].forEach((px) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.8, 0.42), gateRed);
+        p.position.set(px, 1.9, 0);
         p.castShadow = true;
         hakkaGate.add(p);
       });
-      const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.35, 0.45), gateRed);
-      gateBeam.position.set(0, 2.75, 0);
+      const gateBeam = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.4, 0.5), gateRed);
+      gateBeam.position.set(0, 3.15, 0);
       gateBeam.castShadow = true;
       hakkaGate.add(gateBeam);
-      const gateRoof = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.16, 0.9), gateDark);
-      gateRoof.position.set(0, 3.05, 0);
+      const gateRoof = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 1.0), gateDark);
+      gateRoof.position.set(0, 3.5, 0);
       hakkaGate.add(gateRoof);
-      const gatePlaque = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.06), gateGold);
-      gatePlaque.position.set(0, 2.25, 0.24);
+      const gatePlaque = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.38, 0.06), gateGold);
+      gatePlaque.position.set(0, 2.55, 0.26);
       hakkaGate.add(gatePlaque);
       hakkaGate.position.set(-11.8, 0.0, -2.2);
       hakkaGate.rotation.y = 0.35;
