@@ -522,6 +522,7 @@
     let currentModuleIndex = 0;
     let isTTSEnabled = true;
     const labelElements = {};
+    const animals = [];
 
     // 相機球座標控制變數
     let isDragging = false;
@@ -537,6 +538,7 @@
         init3DScene();
         buildLearningRoute3D();
         buildMiaoli3DDiorama();
+        buildAnimals();
         create3DStandLabels();
         renderSidebarAndMobileBar();
         setupCameraControls();
@@ -588,6 +590,91 @@
     }
 
     // 3. 建立 3D 微縮苗栗客庄模型世界（黏土與木質立體質感）
+    function buildAnimals() {
+      const animalGroup = new THREE.Group();
+      animalGroup.name = 'animal-group';
+
+      const makeRabbit = () => {
+        const g = new THREE.Group();
+        const white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+        const pink = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.7 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 12), white); body.position.y = 0.45; body.scale.set(1.1,0.9,1.2); g.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), white); head.position.set(0,0.78,0.22); g.add(head);
+        [-0.08,0.08].forEach((x)=>{ const ear=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.32,10), white); ear.position.set(x,1.05,0.18); ear.rotation.z=x*0.3; g.add(ear);
+          const inner=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.03,0.22,10), pink); inner.position.set(x,1.04,0.2); inner.rotation.z=x*0.3; g.add(inner); });
+        const tail = new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10), white); tail.position.set(0,0.45,-0.35); g.add(tail);
+        g.userData.kind='rabbit';
+        return g;
+      };
+
+      const makeLeopardCat = () => {
+        const g = new THREE.Group();
+        const fur = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.85 });
+        const spot = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.32,0.35), fur); body.position.y=0.35; g.add(body);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.24,0.26), fur); head.position.set(0.42,0.45,0); g.add(head);
+        [[-0.1,0.6,0.12],[0.1,0.6,0.12]].forEach(p=>{ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.12,4), fur); ear.position.set(p[0]+0.35,p[1]-0.05,p[2]); g.add(ear); });
+        [[0.1,0.38,0.18],[ -0.15,0.34,0.18],[0.0,0.28,0.18],[-0.05,0.38,-0.18],[0.18,0.3,-0.18]].forEach(p=>{ const s=new THREE.Mesh(new THREE.SphereGeometry(0.035,8,8), spot); s.position.set(p[0],p[1],p[2]); g.add(s); });
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.45,8), fur); tail.position.set(-0.45,0.42,0); tail.rotation.z=Math.PI/2.3; g.add(tail);
+        g.userData.kind='leopardCat';
+        return g;
+      };
+
+      const makeBird = () => {
+        const g = new THREE.Group();
+        const green = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
+        const red = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 });
+        const blue = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.6 });
+        const yellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.22,14,12), green); body.scale.set(1.1,1,1.2); body.position.y=0.55; g.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.14,12,10), green); head.position.set(0,0.78,0.12); g.add(head);
+        const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04,0.12,8), yellow); beak.position.set(0,0.76,0.28); beak.rotation.x=Math.PI/2; g.add(beak);
+        const brow = new THREE.Mesh(new THREE.SphereGeometry(0.05,8,8), red); brow.position.set(0,0.84,0.18); g.add(brow);
+        const chest = new THREE.Mesh(new THREE.SphereGeometry(0.12,10,10), blue); chest.position.set(0,0.53,0.14); g.add(chest);
+        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.05,0.18), yellow); wingL.position.set(-0.2,0.58,0); g.add(wingL);
+        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.22,0.05,0.18), yellow); wingR.position.set(0.2,0.58,0); g.add(wingR);
+        g.userData.kind='bird'; g.userData.wingL=wingL; g.userData.wingR=wingR;
+        return g;
+      };
+
+      const makeMuntjac = () => {
+        const g = new THREE.Group();
+        const brown = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+        const dark = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.34,14,12), brown); body.scale.set(1.2,0.9,1.4); body.position.y=0.5; g.add(body);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18,12,10), brown); head.position.set(0,0.82,0.28); g.add(head);
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10), dark); snout.position.set(0,0.76,0.42); g.add(snout);
+        [-0.06,0.06].forEach((x)=>{ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.14,6), brown); ear.position.set(x,0.98,0.2); ear.rotation.z=x*0.4; g.add(ear); });
+        [[-0.12,0.2,-0.12],[0.12,0.2,-0.12],[-0.12,0.2,0.16],[0.12,0.2,0.16]].forEach((p)=>{ const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.28,8), dark); leg.position.set(p[0],p[1],p[2]); g.add(leg); });
+        g.userData.kind='muntjac';
+        return g;
+      };
+
+      const configs = [
+        { maker: makeRabbit, x: -9.5, z: -1.5, s: 1.0, rot: 0.8 },
+        { maker: makeLeopardCat, x: 4.0, z: -8.5, s: 1.0, rot: -0.5 },
+        { maker: makeBird, x: 7.0, z: -1.0, s: 1.0, rot: 0.2 },
+        { maker: makeMuntjac, x: 16.5, z: -2.0, s: 1.0, rot: 1.2 },
+        { maker: makeRabbit, x: 18.5, z: 10.8, s: 0.9, rot: -1.0 }
+      ];
+
+      configs.forEach((c, i) => {
+        const a = c.maker();
+        a.position.set(c.x, 0.62, c.z);
+        a.rotation.y = c.rot;
+        a.scale.setScalar(c.s);
+        a.userData.baseY = a.position.y;
+        a.userData.baseX = a.position.x;
+        a.userData.baseZ = a.position.z;
+        a.userData.phase = i * 0.9;
+        a.traverse(obj => { if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; } });
+        animalGroup.add(a);
+        animals.push(a);
+      });
+
+      scene.add(animalGroup);
+    }
+
     function buildMiaoli3DDiorama() {
       const dioramaGroup = new THREE.Group();
 
@@ -1568,6 +1655,31 @@
           }
         });
       }
+
+      // 小動物動態
+      const tNow = performance.now() * 0.001;
+      animals.forEach((a, idx) => {
+        const p = a.userData.phase || 0;
+        const kind = a.userData.kind;
+        if (kind === 'rabbit') {
+          a.position.y = a.userData.baseY + Math.abs(Math.sin(tNow * 3 + p)) * 0.25;
+          a.rotation.z = Math.sin(tNow * 3 + p) * 0.05;
+          a.position.x = a.userData.baseX + Math.sin(tNow * 0.8 + p) * 0.15;
+        } else if (kind === 'leopardCat') {
+          a.position.x = a.userData.baseX + Math.sin(tNow * 1.2 + p) * 0.5;
+          a.position.z = a.userData.baseZ + Math.cos(tNow * 1.2 + p) * 0.12;
+          a.rotation.y = (Math.sin(tNow * 1.2 + p) > 0 ? 0.2 : -2.9);
+        } else if (kind === 'bird') {
+          a.position.y = a.userData.baseY + Math.sin(tNow * 4 + p) * 0.35;
+          a.position.x = a.userData.baseX + Math.sin(tNow * 1.5 + p) * 0.4;
+          a.position.z = a.userData.baseZ + Math.cos(tNow * 1.5 + p) * 0.25;
+          if (a.userData.wingL) a.userData.wingL.rotation.z = Math.sin(tNow * 10 + p) * 0.6;
+          if (a.userData.wingR) a.userData.wingR.rotation.z = -Math.sin(tNow * 10 + p) * 0.6;
+        } else if (kind === 'muntjac') {
+          a.position.y = a.userData.baseY + Math.abs(Math.sin(tNow * 2.2 + p)) * 0.08;
+          a.rotation.y = 1.2 + Math.sin(tNow * 0.6 + p) * 0.25;
+        }
+      });
 
       update3DLabelsPosition();
       renderer.render(scene, camera);
