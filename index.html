@@ -1295,17 +1295,17 @@
         // 桌面版左側精緻卡片
         const btn = document.createElement('div');
         btn.id = `sidebar-btn-${mod.id}`;
-        btn.className = 'group bg-white hover:bg-sky-50 border-2 border-slate-200/90 hover:border-[#3b82f6] rounded-2xl p-3 transition-all duration-200 cursor-pointer shadow-xs relative';
+        btn.className = 'group bg-white hover:bg-amber-50/70 border-2 border-slate-200/90 hover:border-[#b91c1c] rounded-2xl p-3 transition-all duration-200 cursor-pointer shadow-xs relative';
         btn.onclick = () => selectModule(idx, true);
         btn.innerHTML = `
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-xl bg-[#102a43] group-hover:bg-[#2563eb] text-white flex items-center justify-center text-sm shrink-0 transition-colors shadow-xs">
+              <div class="w-8 h-8 rounded-xl bg-[#102a43] group-hover:bg-[#b91c1c] text-white flex items-center justify-center text-sm shrink-0 transition-colors shadow-xs">
                 ${mod.icon}
               </div>
               <div class="min-w-0">
-                <span class="text-[10px] font-black text-[#1e3a5f] tracking-wider block">${mod.step}</span>
-                <h3 class="font-serif font-black text-[#102a43] text-sm truncate group-hover:text-[#2563eb] transition-colors">${mod.title}</h3>
+                <span class="text-[10px] font-black text-[#b91c1c] tracking-wider block">${mod.step}</span>
+                <h3 class="font-serif font-black text-[#102a43] text-sm truncate group-hover:text-[#b91c1c] transition-colors">${mod.title}</h3>
               </div>
             </div>
             <span class="shrink-0 text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#dbeafe] text-[#102a43] border border-blue-200">
@@ -1315,8 +1315,8 @@
           <p class="text-[11px] text-slate-600 mt-2 line-clamp-2 leading-relaxed">
             ${mod.summary}
           </p>
-          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#1e3a5f] group-hover:text-[#2563eb]">
-            <span class="truncate text-[10px] text-slate-500"><i class="fa-solid fa-location-dot text-[#2563eb] mr-1"></i>${mod.landmark}</span>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-[#1e3a5f] group-hover:text-[#b91c1c]">
+            <span class="truncate text-[10px] text-slate-500"><i class="fa-solid fa-location-dot text-[#b91c1c] mr-1"></i>${mod.landmark}</span>
             <span class="shrink-0 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
               查看詳情 <i class="fa-solid fa-arrow-right text-[9px]"></i>
             </span>
@@ -1360,10 +1360,9 @@
         const sideBtn = document.getElementById(`sidebar-btn-${m.id}`);
         if (stand) stand.classList.toggle('active-stand', i === idx);
         if (sideBtn) {
-          sideBtn.classList.toggle('border-[#2563eb]', i === idx);
-          sideBtn.classList.toggle('bg-sky-50', i === idx);
+          sideBtn.classList.toggle('border-[#b91c1c]', i === idx);
+          sideBtn.classList.toggle('bg-amber-50/90', i === idx);
           sideBtn.classList.toggle('shadow-md', i === idx);
-          sideBtn.classList.toggle('border-slate-200/90', i !== idx);
           if (i === idx) {
             sideBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
