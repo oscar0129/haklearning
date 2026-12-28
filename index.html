@@ -51,21 +51,31 @@
       z-index: 1;
     }
 
-    /* 3D 浮動立牌樣式（放大高對比版） */
+    /* 3D 浮動立牌樣式（卡片與向下箭頭一體成型） */
     .marker-label {
       position: absolute;
       transform: translate(-50%, -100%);
       pointer-events: auto;
       cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+      transition: filter 0.2s ease;
       z-index: 15;
-      transform-origin: 50% 100%;
     }
 
     .marker-label:hover {
-      transform: translate(-50%, -112%) scale(1.1);
       z-index: 30;
       filter: drop-shadow(0 10px 10px rgba(15, 23, 42, 0.25));
+    }
+
+    /* 站牌下方的小倒三角指向箭頭 */
+    .stand-arrow {
+      width: 0;
+      height: 0;
+      margin-top: -1px;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid #102a43;
+      filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.3));
+      pointer-events: none;
     }
 
     .stand-card {
@@ -115,6 +125,7 @@
     }
 
     @media (max-width: 640px) {
+      .marker-label .stand-arrow { border-left-width: 5px; border-right-width: 5px; border-top-width: 7px; }
       .marker-label .stand-card { padding: 0.4rem 0.55rem; gap: 0.4rem; border-width: 2px; border-radius: 0.85rem; }
       .marker-label .stand-card > div:first-child { width: 1.7rem !important; height: 1.7rem !important; font-size: 0.8rem !important; border-radius: 0.6rem !important; }
       .marker-label .stand-card .font-serif { font-size: 0.74rem !important; line-height: 1.1 !important; }
@@ -527,10 +538,19 @@
     // 相機球座標控制變數
     let isDragging = false;
     let prevPointer = { x: 0, y: 0 };
+    const activePointers = new Map();
+    let pinchDistance = 0;
     const initialRadius = window.innerWidth < 640 ? 40 : (window.innerWidth < 1024 ? 36 : 34);
     let spherical = { radius: initialRadius, theta: 0.08, phi: 0.92 };
     let targetLookAt = new THREE.Vector3(0.5, 1.5, 1);
     let currentLookAt = new THREE.Vector3(0.5, 1.5, 1);
+
+    // 3D 重用暫存物件與動畫計時（降低每幀 GC 與 DOM 寫入）
+    const labelWorldPos = new THREE.Vector3();
+    const lastLabelCamPos = new THREE.Vector3(NaN, NaN, NaN);
+    const lastLabelCamQuat = new THREE.Quaternion();
+    let labelsDirty = true;
+    const sceneClock = new THREE.Clock();
 
     // 初始化應用
     window.addEventListener('load', () => {
@@ -559,20 +579,21 @@
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 640 ? 1.5 : 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
 
-      // 環境柔光與暖陽方向光
+      // 環境柔光與暖陽方向光（行動裝置降低陰影貼圖解析度）
       const ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
       scene.add(ambientLight);
 
       const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
       dirLight.position.set(22, 36, 20);
       dirLight.castShadow = true;
-      dirLight.shadow.mapSize.width = 2048;
-      dirLight.shadow.mapSize.height = 2048;
+      const shadowSize = window.innerWidth < 1024 ? 1024 : 2048;
+      dirLight.shadow.mapSize.width = shadowSize;
+      dirLight.shadow.mapSize.height = shadowSize;
       dirLight.shadow.camera.near = 5;
       dirLight.shadow.camera.far = 90;
       const d = 28;
@@ -586,6 +607,8 @@
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 640 ? 1.5 : 2));
+        labelsDirty = true;
       });
     }
 
@@ -594,10 +617,21 @@
       const animalGroup = new THREE.Group();
       animalGroup.name = 'animal-group';
 
+      // 共用材質，避免同類動物重複建立
+      const whiteFurMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+      const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.7 });
+      const leopardFurMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.85 });
+      const spotMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+      const birdGreenMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
+      const birdRedMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 });
+      const birdBlueMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.6 });
+      const birdYellowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
+      const muntjacBrownMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+
       const makeRabbit = () => {
         const g = new THREE.Group();
-        const white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
-        const pink = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.7 });
+        const white = whiteFurMat;
+        const pink = pinkMat;
         const body = new THREE.Mesh(new THREE.SphereGeometry(0.35, 14, 12), white); body.position.y = 0.45; body.scale.set(1.1,0.9,1.2); g.add(body);
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), white); head.position.set(0,0.78,0.22); g.add(head);
         [-0.08,0.08].forEach((x)=>{ const ear=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.05,0.32,10), white); ear.position.set(x,1.05,0.18); ear.rotation.z=x*0.3; g.add(ear);
@@ -609,8 +643,8 @@
 
       const makeLeopardCat = () => {
         const g = new THREE.Group();
-        const fur = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.85 });
-        const spot = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const fur = leopardFurMat;
+        const spot = spotMat;
         const body = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.32,0.35), fur); body.position.y=0.35; g.add(body);
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.28,0.24,0.26), fur); head.position.set(0.42,0.45,0); g.add(head);
         [[-0.1,0.6,0.12],[0.1,0.6,0.12]].forEach(p=>{ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.06,0.12,4), fur); ear.position.set(p[0]+0.35,p[1]-0.05,p[2]); g.add(ear); });
@@ -622,10 +656,10 @@
 
       const makeBird = () => {
         const g = new THREE.Group();
-        const green = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
-        const red = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 });
-        const blue = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.6 });
-        const yellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 });
+        const green = birdGreenMat;
+        const red = birdRedMat;
+        const blue = birdBlueMat;
+        const yellow = birdYellowMat;
         const body = new THREE.Mesh(new THREE.SphereGeometry(0.22,14,12), green); body.scale.set(1.1,1,1.2); body.position.y=0.55; g.add(body);
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.14,12,10), green); head.position.set(0,0.78,0.12); g.add(head);
         const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04,0.12,8), yellow); beak.position.set(0,0.76,0.28); beak.rotation.x=Math.PI/2; g.add(beak);
@@ -639,8 +673,8 @@
 
       const makeMuntjac = () => {
         const g = new THREE.Group();
-        const brown = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
-        const dark = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+        const brown = muntjacBrownMat;
+        const dark = spotMat;
         const body = new THREE.Mesh(new THREE.SphereGeometry(0.34,14,12), brown); body.scale.set(1.2,0.9,1.4); body.position.y=0.5; g.add(body);
         const head = new THREE.Mesh(new THREE.SphereGeometry(0.18,12,10), brown); head.position.set(0,0.82,0.28); g.add(head);
         const snout = new THREE.Mesh(new THREE.SphereGeometry(0.09,10,10), dark); snout.position.set(0,0.76,0.42); g.add(snout);
@@ -755,7 +789,7 @@
           }
           insidePrev = inside;
         }
-        if (insidePrev && enterT !== null) intervals.push({ tEnter, tExit: tEnd });
+        if (insidePrev && enterT !== null) intervals.push({ tEnter: enterT, tExit: tEnd });
         return intervals.filter(it => (it.tExit - it.tEnter) >= TUNNEL_CONFIG.minTunnelSpanT);
       }
 
@@ -772,23 +806,28 @@
         const searchMin = Math.max(0, tEnter - 0.05);
         const searchMax = Math.min(1, tExit + 0.05);
 
+        // 先快取區間內的軌道採樣點，避免每個頂點重複做弧長搜尋
+        const localSteps = 120;
+        const sampleCache = [];
+        for (let j = 0; j <= localSteps; j++) {
+          const tt = searchMin + (searchMax - searchMin) * (j / localSteps);
+          sampleCache.push(getTrackSample(tt));
+        }
+
         for (let i = 0; i < posAttr.count; i++) {
           v.fromBufferAttribute(posAttr, i);
           worldV.copy(v).applyMatrix4(hillMesh.matrixWorld);
 
           // 找此頂點對應的軌道最近點（限定在進出區間附近）
-          let nearestT = tEnter, nearestD = Infinity;
-          const localSteps = 120;
-          for (let j = 0; j <= localSteps; j++) {
-            const tt = searchMin + (searchMax - searchMin) * (j / localSteps);
-            const cp = curve.getPointAt(tt);
-            const dx = worldV.x - cp.x;
-            const dz = worldV.z - cp.z;
+          let sample = sampleCache[0], nearestD = Infinity;
+          for (let j = 0; j < sampleCache.length; j++) {
+            const s = sampleCache[j];
+            const dx = worldV.x - s.p.x;
+            const dz = worldV.z - s.p.z;
             const d = dx * dx + dz * dz;
-            if (d < nearestD) { nearestD = d; nearestT = tt; }
+            if (d < nearestD) { nearestD = d; sample = s; }
           }
 
-          const sample = getTrackSample(nearestT);
           const rel = worldV.clone().sub(sample.p);
           const lateral = rel.dot(sample.right);
           const vertical = worldV.y - trackBaseY;
@@ -827,38 +866,40 @@
         return { tEnter, tExit, tunnelHalfW, tunnelH, trackBaseY };
       }
 
+      // 洞門與通道共用材質／幾何（避免每個隧道重複配置）
+      const tunnelStoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
+      const tunnelWallMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 1, side: THREE.DoubleSide });
+      const tunnelVoidMat = new THREE.MeshBasicMaterial({ color: 0x1c1917, side: THREE.DoubleSide });
+      const unitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+
       function addTunnelPortalAndWalls(curve, info, config, parentGroup) {
         const { tEnter, tExit, tunnelHalfW, tunnelH, trackBaseY } = info;
         const portalW = tunnelHalfW * 2 + 0.45;
         const portalH = tunnelH + 0.35;
 
+        const wingGeo = new THREE.BoxGeometry(0.7, portalH + 0.4, config.portalDepth);
+        const lintelGeo = new THREE.BoxGeometry(portalW + 1.5, 0.55, config.portalDepth + 0.05);
+        const mouthGeo = new THREE.PlaneGeometry(tunnelHalfW * 2, tunnelH);
+
         const makePortal = (t, isEntrance) => {
           const sample = getTrackSample(t);
           const portal = new THREE.Group();
-          const stoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 });
-          const darkMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.95 });
-          const frameMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.85 });
 
-          const wingGeo = new THREE.BoxGeometry(0.7, portalH + 0.4, config.portalDepth);
-          const leftWing = new THREE.Mesh(wingGeo, stoneMat);
+          const leftWing = new THREE.Mesh(wingGeo, tunnelStoneMat);
           leftWing.position.set(-(portalW / 2 + 0.35), (portalH + 0.4) / 2 - 0.1, 0);
           leftWing.castShadow = true; leftWing.receiveShadow = true;
           portal.add(leftWing);
-          const rightWing = new THREE.Mesh(wingGeo, stoneMat);
+          const rightWing = new THREE.Mesh(wingGeo, tunnelStoneMat);
           rightWing.position.set((portalW / 2 + 0.35), (portalH + 0.4) / 2 - 0.1, 0);
           rightWing.castShadow = true; rightWing.receiveShadow = true;
           portal.add(rightWing);
 
-          const lintel = new THREE.Mesh(new THREE.BoxGeometry(portalW + 1.5, 0.55, config.portalDepth + 0.05), stoneMat);
+          const lintel = new THREE.Mesh(lintelGeo, tunnelStoneMat);
           lintel.position.set(0, portalH + 0.1, 0);
           lintel.castShadow = true; lintel.receiveShadow = true;
           portal.add(lintel);
 
-          const archOuter = new THREE.Mesh(new THREE.RingGeometry(tunnelHalfW + 0.05, tunnelHalfW + 0.28, 24, 1, 0, Math.PI), frameMat);
-          archOuter.position.set(0, 0.02, config.portalDepth / 2 + 0.01);
-          portal.add(archOuter);
-
-          const mouth = new THREE.Mesh(new THREE.PlaneGeometry(tunnelHalfW * 2, tunnelH), new THREE.MeshBasicMaterial({ color: 0x1c1917, side: THREE.DoubleSide }));
+          const mouth = new THREE.Mesh(mouthGeo, tunnelVoidMat);
           mouth.position.set(0, tunnelH / 2, -0.02);
           portal.add(mouth);
 
@@ -870,13 +911,15 @@
           parentGroup.add(portal);
         };
 
-        makePortal(tEnter, true);  // 進入綠色物體 -> 入口
-        makePortal(tExit, false);  // 離開綠色物體 -> 出口
+        // 貼近路線端點的交會點位在山體內部，不另放看不到且可能擋車的洞門
+        if (tEnter > 0.025) makePortal(tEnter, true);  // 進入綠色物體 -> 入口
+        if (tExit < 0.975) makePortal(tExit, false);   // 離開綠色物體 -> 出口
 
-        // 內壁（中空拱形通道）
-        const innerGroup = new THREE.Group();
+        // 內壁（中空拱形通道，單一 InstancedMesh 批次繪製）
         const innerSteps = 28;
-        const wallMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 1, side: THREE.DoubleSide });
+        const wallInst = new THREE.InstancedMesh(unitBoxGeo, tunnelWallMat, innerSteps * 3);
+        const wallDummy = new THREE.Object3D();
+        let wallIdx = 0;
         for (let i = 0; i < innerSteps; i++) {
           const t0 = tEnter + (tExit - tEnter) * (i / innerSteps);
           const t1 = tEnter + (tExit - tEnter) * ((i + 1) / innerSteps);
@@ -888,25 +931,26 @@
           const mid = s0.p.clone().add(s1.p).multiplyScalar(0.5);
           const yaw = Math.atan2((s1.p.x - s0.p.x), (s1.p.z - s0.p.z));
 
-          const seg = new THREE.Mesh(new THREE.BoxGeometry(w * 2, 0.18, segLen), wallMat);
-          seg.position.set(mid.x, trackBaseY + h, mid.z);
-          seg.rotation.y = yaw;
-          innerGroup.add(seg);
+          wallDummy.rotation.set(0, yaw, 0);
+          wallDummy.scale.set(w * 2, 0.18, segLen);
+          wallDummy.position.set(mid.x, trackBaseY + h, mid.z);
+          wallDummy.updateMatrix();
+          wallInst.setMatrixAt(wallIdx++, wallDummy.matrix);
 
           const sideVec = new THREE.Vector3(-(s1.p.z - s0.p.z), 0, (s1.p.x - s0.p.x)).normalize();
-          const lWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, h, segLen), wallMat);
+          wallDummy.scale.set(0.16, h, segLen);
           const lPos = mid.clone().addScaledVector(sideVec, w);
-          lWall.position.set(lPos.x, trackBaseY + h / 2, lPos.z);
-          lWall.rotation.y = yaw;
-          innerGroup.add(lWall);
+          wallDummy.position.set(lPos.x, trackBaseY + h / 2, lPos.z);
+          wallDummy.updateMatrix();
+          wallInst.setMatrixAt(wallIdx++, wallDummy.matrix);
 
-          const rWall = new THREE.Mesh(new THREE.BoxGeometry(0.16, h, segLen), wallMat);
           const rPos = mid.clone().addScaledVector(sideVec, -w);
-          rWall.position.set(rPos.x, trackBaseY + h / 2, rPos.z);
-          rWall.rotation.y = yaw;
-          innerGroup.add(rWall);
+          wallDummy.position.set(rPos.x, trackBaseY + h / 2, rPos.z);
+          wallDummy.updateMatrix();
+          wallInst.setMatrixAt(wallIdx++, wallDummy.matrix);
         }
-        parentGroup.add(innerGroup);
+        wallInst.instanceMatrix.needsUpdate = true;
+        parentGroup.add(wallInst);
       }
 
       const hillMeshes = {};
@@ -926,15 +970,13 @@
       });
 
       // 依顏色判定：火車軌道進入綠色山體 => 開入口；離開綠色山體 => 開出口
+      // 起點／終點山體也一併挖出真實洞口，避免列車直接穿過實心山壁
       const tunnelDebug = [];
       if (railwayCurve) {
         Object.values(hillMeshes).forEach((hillMesh) => {
           if (!isGreenHillMesh(hillMesh)) return;
 
-          // 跳過路線起終點既有隧道山體，避免與原本隧道口重複
-          if (hillMesh.name === 'hill-start-tunnel' || hillMesh.name === 'hill-end-tunnel') return;
-
-          const intervals = findTrackIntervalsInsideHill(hillMesh, railwayCurve, 0.03, 0.97, 900);
+          const intervals = findTrackIntervalsInsideHill(hillMesh, railwayCurve, 0.01, 0.99, 900);
           intervals.forEach((interval) => {
             const info = carveTunnelIntoHillInterval(hillMesh, railwayCurve, interval, TUNNEL_CONFIG);
             addTunnelPortalAndWalls(railwayCurve, info, TUNNEL_CONFIG, dioramaGroup);
@@ -1104,24 +1146,38 @@
       const blossomWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
       const blossomPinkMat = new THREE.MeshStandardMaterial({ color: 0xfce7f3, roughness: 0.5 });
 
+      // 以實例化批次繪製樹幹與花冠（3 次 draw call 取代 22 次）
+      const treeDummy = new THREE.Object3D();
+      const trunkInst = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.16, 0.24, 1.3, 8), trunkMat, treePositions.length
+      );
+      const whiteIdx = treePositions.filter((_, i) => i % 2 === 0);
+      const pinkIdx = treePositions.filter((_, i) => i % 2 === 1);
+      const crownWhiteInst = new THREE.InstancedMesh(
+        new THREE.DodecahedronGeometry(1.15, 1), blossomWhiteMat, whiteIdx.length
+      );
+      const crownPinkInst = new THREE.InstancedMesh(
+        new THREE.DodecahedronGeometry(1.15, 1), blossomPinkMat, pinkIdx.length
+      );
+      trunkInst.castShadow = true;
+      crownWhiteInst.castShadow = true;
+      crownPinkInst.castShadow = true;
+
       treePositions.forEach(([tx, tz], idx) => {
-        const tree = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.3, 8), trunkMat);
-        trunk.position.y = 1.05;
-        trunk.castShadow = true;
-        tree.add(trunk);
+        treeDummy.position.set(tx, 0.1 + 1.05, tz);
+        treeDummy.rotation.set(0, 0, 0);
+        treeDummy.updateMatrix();
+        trunkInst.setMatrixAt(idx, treeDummy.matrix);
 
-        const crown = new THREE.Mesh(
-          new THREE.DodecahedronGeometry(1.15, 1),
-          idx % 2 === 0 ? blossomWhiteMat : blossomPinkMat
-        );
-        crown.position.y = 2.15;
-        crown.castShadow = true;
-        tree.add(crown);
-
-        tree.position.set(tx, 0.1, tz);
-        dioramaGroup.add(tree);
+        treeDummy.position.y = 0.1 + 2.15;
+        treeDummy.updateMatrix();
+        if (idx % 2 === 0) crownWhiteInst.setMatrixAt(idx / 2, treeDummy.matrix);
+        else crownPinkInst.setMatrixAt((idx - 1) / 2, treeDummy.matrix);
       });
+      trunkInst.instanceMatrix.needsUpdate = true;
+      crownWhiteInst.instanceMatrix.needsUpdate = true;
+      crownPinkInst.instanceMatrix.needsUpdate = true;
+      dioramaGroup.add(trunkInst, crownWhiteInst, crownPinkInst);
 
       scene.add(dioramaGroup);
     }
@@ -1152,12 +1208,18 @@
       roadbedMesh.position.y = 0.56;
       routeGroup.add(roadbedMesh);
 
-      // (B) 沿整條鐵路密鋪木質枕木與連續雙軌金屬鋼軌
+      // (B) 沿整條鐵路密鋪木質枕木（單一 InstancedMesh）與連續雙軌金屬鋼軌
       const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 });
       const leftRailPoints = [];
       const rightRailPoints = [];
       const trackSamples = 180;
       const railGauge = 0.36;
+      const sleeperMesh = new THREE.InstancedMesh(
+        new THREE.BoxGeometry(1.16, 0.08, 0.22), sleeperMat, trackSamples + 1
+      );
+      sleeperMesh.receiveShadow = true;
+      const dummy = new THREE.Object3D();
+      const upVec = new THREE.Vector3(0, 1, 0);
 
       for (let i = 0; i <= trackSamples; i++) {
         const t = i / trackSamples;
@@ -1168,11 +1230,13 @@
         leftRailPoints.push(pt.clone().addScaledVector(rightVec, -railGauge).setY(0.76));
         rightRailPoints.push(pt.clone().addScaledVector(rightVec, railGauge).setY(0.76));
 
-        const sleeper = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.08, 0.22), sleeperMat);
-        sleeper.position.set(pt.x, 0.68, pt.z);
-        sleeper.rotation.y = Math.atan2(tangent.x, tangent.z);
-        routeGroup.add(sleeper);
+        dummy.position.set(pt.x, 0.68, pt.z);
+        dummy.rotation.set(0, Math.atan2(tangent.x, tangent.z), 0);
+        dummy.updateMatrix();
+        sleeperMesh.setMatrixAt(i, dummy.matrix);
       }
+      sleeperMesh.instanceMatrix.needsUpdate = true;
+      routeGroup.add(sleeperMesh);
 
       const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.78, roughness: 0.28 });
       [leftRailPoints, rightRailPoints].forEach(pts => {
@@ -1183,71 +1247,32 @@
 
       // (C) 沿線前進方向金黃箭頭標示
       const arrowMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35 });
+      const arrowGeo = new THREE.ConeGeometry(0.32, 0.75, 4);
       for (let t = 0.14; t <= 0.88; t += 0.14) {
         const pt = railwayCurve.getPointAt(t);
         const tangent = railwayCurve.getTangentAt(t).normalize();
-        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.75, 4), arrowMat);
+        const arrow = new THREE.Mesh(arrowGeo, arrowMat);
         arrow.position.set(pt.x, 1.05, pt.z);
-        arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+        arrow.quaternion.setFromUnitVectors(upVec, tangent);
         routeGroup.add(arrow);
       }
 
-      // (D) 建造起點「隧道出口」與終點「隧道入口」紅磚拱門
-      const buildTunnelPortal = (tVal, isExit) => {
-        const portal = new THREE.Group();
-        const pos = railwayCurve.getPointAt(tVal);
-        const tangent = railwayCurve.getTangentAt(tVal).normalize();
-        const brickPortalMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.75 });
-        const darkVoidMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      // (D) 六大站點月台圓環
+      const platformGeo = new THREE.CylinderGeometry(1.15, 1.3, 0.45, 24);
+      const platformMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+      const ringGeo = new THREE.TorusGeometry(1.18, 0.08, 12, 32);
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 });
 
-        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.2, 1.3), brickPortalMat);
-        leftWall.position.set(-0.95, 1.1, 0);
-        portal.add(leftWall);
-
-        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.2, 1.3), brickPortalMat);
-        rightWall.position.set(0.95, 1.1, 0);
-        portal.add(rightWall);
-
-        const topArch = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.75, 1.35), brickPortalMat);
-        topArch.position.set(0, 2.25, 0);
-        portal.add(topArch);
-
-        const caveVoid = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.9, 0.9), darkVoidMat);
-        caveVoid.position.set(0, 1.0, isExit ? -0.15 : 0.15);
-        portal.add(caveVoid);
-
-        portal.position.set(pos.x, 0.45, pos.z);
-        portal.rotation.y = Math.atan2(tangent.x, tangent.z);
-        routeGroup.add(portal);
-      };
-
-      buildTunnelPortal(0.02, true);  // 第一站前方：隧道出口
-      buildTunnelPortal(0.98, false); // 第六站後方：隧道入口
-
-      // (E) 六大站點月台圓柱與立柱標誌
       COURSE_MODULES.forEach((mod) => {
-        const platform = new THREE.Mesh(
-          new THREE.CylinderGeometry(1.15, 1.3, 0.45, 24),
-          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })
-        );
+        const platform = new THREE.Mesh(platformGeo, platformMat);
         platform.position.set(mod.position.x, 0.75, mod.position.z);
         platform.receiveShadow = true;
         routeGroup.add(platform);
 
-        const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(1.18, 0.08, 12, 32),
-          new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.4 })
-        );
+        const ring = new THREE.Mesh(ringGeo, ringMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.set(mod.position.x, 0.98, mod.position.z);
         routeGroup.add(ring);
-
-        const pole = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.08, 0.08, mod.position.y - 0.8, 12),
-          new THREE.MeshStandardMaterial({ color: 0x102a43, metalness: 0.5 })
-        );
-        pole.position.set(mod.position.x, (mod.position.y + 0.8) / 2, mod.position.z);
-        routeGroup.add(pole);
       });
 
       // (F) 建立台灣自強號經典塗裝（米白底＋橘紅／深褐雙色條紋）四節含車頭列車
@@ -1326,7 +1351,7 @@
         el.onclick = () => selectModule(idx, true);
 
         el.innerHTML = `
-          <div class="flex flex-col items-center">
+          <div class="flex flex-col items-center relative">
             <div class="stand-card bg-white border-[3px] border-[#102a43] rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-2.5 whitespace-nowrap transition-all">
               <div class="w-9 h-9 rounded-xl bg-[#b91c1c] text-white flex items-center justify-center text-base shadow-sm shrink-0">
                 ${mod.icon}
@@ -1339,8 +1364,7 @@
                 <div class="text-sm sm:text-base font-serif font-black text-[#102a43] mt-0.5">${mod.title}</div>
               </div>
             </div>
-            <div class="w-1.5 h-4 bg-[#102a43] -mt-0.5"></div>
-            <div class="w-4 h-1.5 bg-black/25 rounded-full blur-[1px]"></div>
+            <div class="stand-arrow"></div>
           </div>
         `;
 
@@ -1349,23 +1373,29 @@
       });
     }
 
-    // 同步更新 3D 立牌在螢幕上的投影座標
+    // 同步更新 3D 立牌在螢幕上的投影座標（鏡頭未變動時略過 DOM 寫入）
     function update3DLabelsPosition() {
+      const camMoved = camera.position.distanceToSquared(lastLabelCamPos) > 1e-6
+        || (1 - Math.abs(camera.quaternion.dot(lastLabelCamQuat))) > 1e-8;
+      if (!labelsDirty && !camMoved) return;
+      lastLabelCamPos.copy(camera.position);
+      lastLabelCamQuat.copy(camera.quaternion);
+      labelsDirty = false;
+
       COURSE_MODULES.forEach((mod) => {
         const el = labelElements[mod.id];
         if (!el) return;
 
-        const worldPos = new THREE.Vector3(mod.position.x, mod.position.y, mod.position.z);
-        worldPos.project(camera);
+        labelWorldPos.set(mod.position.x, mod.position.y, mod.position.z).project(camera);
 
-        if (worldPos.z > 1) {
+        if (labelWorldPos.z > 1) {
           el.style.display = 'none';
           return;
         }
         el.style.display = 'block';
 
-        const x = (worldPos.x * 0.5 + 0.5) * window.innerWidth;
-        const y = (-(worldPos.y * 0.5) + 0.5) * window.innerHeight;
+        const x = (labelWorldPos.x * 0.5 + 0.5) * window.innerWidth;
+        const y = (-(labelWorldPos.y * 0.5) + 0.5) * window.innerHeight;
         el.style.left = `${x}px`;
         el.style.top = `${y}px`;
       });
@@ -1603,13 +1633,51 @@
 
     function setupCameraControls() {
       const dom = renderer.domElement;
+      const clampRadius = (r) => Math.max(14, Math.min(48, r));
+
+      const getPinchDistance = () => {
+        const pts = Array.from(activePointers.values());
+        return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      };
+
+      const endPointer = (e) => {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchDistance = 0;
+        if (activePointers.size === 1) {
+          const remaining = Array.from(activePointers.values())[0];
+          prevPointer = { x: remaining.x, y: remaining.y };
+          isDragging = true;
+        } else {
+          isDragging = false;
+        }
+      };
 
       dom.addEventListener('pointerdown', (e) => {
-        isDragging = true;
-        prevPointer = { x: e.clientX, y: e.clientY };
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (dom.setPointerCapture) {
+          try { dom.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (activePointers.size === 1) {
+          isDragging = true;
+          prevPointer = { x: e.clientX, y: e.clientY };
+        } else if (activePointers.size === 2) {
+          isDragging = false;
+          pinchDistance = getPinchDistance();
+        }
       });
 
       window.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size >= 2) {
+          const dist = getPinchDistance();
+          if (pinchDistance > 0 && dist > 0) {
+            spherical.radius = clampRadius(spherical.radius * (pinchDistance / dist));
+          }
+          pinchDistance = dist;
+          return;
+        }
         if (!isDragging) return;
         const dx = e.clientX - prevPointer.x;
         const dy = e.clientY - prevPointer.y;
@@ -1619,26 +1687,32 @@
         spherical.phi = Math.max(0.32, Math.min(1.28, spherical.phi - dy * 0.0065));
       });
 
-      window.addEventListener('pointerup', () => {
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+      dom.addEventListener('lostpointercapture', endPointer);
+      window.addEventListener('blur', () => {
+        activePointers.clear();
+        pinchDistance = 0;
         isDragging = false;
       });
 
       dom.addEventListener('wheel', (e) => {
         e.preventDefault();
-        spherical.radius = Math.max(14, Math.min(48, spherical.radius + e.deltaY * 0.02));
+        spherical.radius = clampRadius(spherical.radius + e.deltaY * 0.02);
       }, { passive: false });
     }
 
     function animateLoop() {
       requestAnimationFrame(animateLoop);
+      const dt = Math.min(sceneClock.getDelta(), 0.05);
 
       // 平滑鏡頭目標過渡
-      currentLookAt.lerp(targetLookAt, 0.08);
+      currentLookAt.lerp(targetLookAt, 1 - Math.pow(0.92, dt * 60));
       updateCameraFromSpherical();
 
       // 台灣自強號四節列車依「隧道出口 → 第一站 → 第二站 → ... → 第六站 → 隧道入口」沿曲線鐵軌行駛
       if (trainCars.length > 0 && railwayCurve) {
-        trainProgress += 0.0012;
+        trainProgress += dt * 0.072;
         if (trainProgress > 1.09) trainProgress = 0;
 
         const carSpacing = 0.026;
