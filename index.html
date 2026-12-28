@@ -294,11 +294,13 @@
         <span>3. 課後遊戲評量</span>
       </a>
 
-      <!-- 4. 即時口說練習（桃園市政府客家語即時翻譯） -->
-      <a href="https://taihakka.tycg.gov.tw/translate" target="_blank" rel="noopener noreferrer"
+      <!-- 4. 即時口說練習（桃園市政府客家語即時翻譯，訪客即可使用） -->
+      <a id="speaking-practice-btn" href="https://taihakka.tycg.gov.tw/home" target="_blank" rel="noopener noreferrer"
+         title="訪客即可使用，無需註冊登入"
          class="shrink-0 bg-gradient-to-r from-[#047857] to-[#059669] hover:from-[#065f46] hover:to-[#047857] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 border border-emerald-200/60">
         <i class="fa-solid fa-microphone text-emerald-200 text-sm"></i>
         <span>4. 即時口說練習</span>
+        <span class="hidden sm:inline text-[9px] bg-white/20 px-1.5 py-0.5 rounded-full font-bold">訪客可用</span>
       </a>
 
       <div class="h-6 w-px bg-slate-300 mx-0.5 shrink-0"></div>
@@ -418,6 +420,11 @@
       <span class="text-base">💬</span>
       <span class="text-[11px] sm:text-sm">客語任務服務台</span>
     </button>
+  </div>
+
+  <!-- 「4. 即時口說練習」訪客使用提示氣泡（浮動於最上層，避免被按鈕列裁切） -->
+  <div id="speaking-hint" class="hidden fixed z-50 pointer-events-none glass-panel rounded-xl px-3 py-2 text-xs font-bold text-[#102a43] shadow-xl border-2 border-[#047857]">
+    💡 訪客即可使用，無需註冊登入
   </div>
 
   <!-- 底部鐵道路線指示器（避開左側全高側邊欄） -->
@@ -1497,6 +1504,37 @@
       document.body.classList.toggle('sidebar-collapsed');
       labelsDirty = true;
     }
+
+    // 「4. 即時口說練習」訪客提示：滑鼠移入／鍵盤聚焦／平板觸碰皆顯示
+    const speakingBtn = document.getElementById('speaking-practice-btn');
+    const speakingHint = document.getElementById('speaking-hint');
+    let speakingHintTimer = null;
+
+    function showSpeakingHint() {
+      const rect = speakingBtn.getBoundingClientRect();
+      speakingHint.classList.remove('hidden');
+      const hintWidth = speakingHint.offsetWidth;
+      const left = Math.max(8, Math.min(window.innerWidth - hintWidth - 8, rect.left + rect.width / 2 - hintWidth / 2));
+      speakingHint.style.left = `${left}px`;
+      speakingHint.style.top = `${rect.bottom + 8}px`;
+      clearTimeout(speakingHintTimer);
+    }
+
+    function hideSpeakingHint(delay = 120) {
+      clearTimeout(speakingHintTimer);
+      speakingHintTimer = setTimeout(() => speakingHint.classList.add('hidden'), delay);
+    }
+
+    speakingBtn.addEventListener('mouseenter', showSpeakingHint);
+    speakingBtn.addEventListener('mouseleave', () => hideSpeakingHint());
+    speakingBtn.addEventListener('focus', showSpeakingHint);
+    speakingBtn.addEventListener('blur', () => hideSpeakingHint());
+    speakingBtn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        showSpeakingHint();
+        hideSpeakingHint(2500);
+      }
+    });
 
     function getDefaultRadius() {
       if (window.innerWidth < 640) return 38;
