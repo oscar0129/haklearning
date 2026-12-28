@@ -176,6 +176,19 @@
       body.sidebar-collapsed #sidebar-reopen-btn { display: flex; }
     }
 
+    /* 開發歷程彈窗樣式 */
+    .devlog-tab {
+      flex-shrink: 0; padding: 0.375rem 0.75rem; border-radius: 0.5rem;
+      font-size: 0.75rem; font-weight: 700; transition: all 0.15s ease; cursor: pointer;
+      color: #1e3a5f; background: transparent;
+    }
+    .devlog-tab:hover { background: #fff; }
+    .devlog-tab.active { color: #fff; background: #102a43; box-shadow: 0 1px 2px rgba(15,23,42,.15); }
+    .devlog-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .devlog-table th { background: #102a43; color: #fff; text-align: left; padding: 6px 8px; white-space: nowrap; }
+    .devlog-table td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; vertical-align: top; }
+    .devlog-table tr:nth-child(even) td { background: #f8fafc; }
+
     /* 自訂捲軸 */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(241, 245, 249, 0.8); border-radius: 10px; }
@@ -316,6 +329,13 @@
         <span id="tts-icon">🔊</span>
         <span id="tts-text">語音：開</span>
       </button>
+
+      <!-- 開發歷程（頁內彈窗） -->
+      <button id="devlog-btn" onclick="openDevLog()" title="檢視版本比較、AI 協作提示詞與測試修正紀錄"
+              class="shrink-0 glass-panel hover:bg-white text-[#102a43] px-3 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+        <i class="fa-solid fa-book-open text-[#b91c1c]"></i>
+        <span>開發歷程</span>
+      </button>
     </div>
   </header>
 
@@ -425,6 +445,138 @@
   <!-- 「4. 即時口說練習」訪客使用提示氣泡（浮動於最上層，避免被按鈕列裁切） -->
   <div id="speaking-hint" class="hidden fixed z-50 pointer-events-none glass-panel rounded-xl px-3 py-2 text-xs font-bold text-[#102a43] shadow-xl border-2 border-[#047857]">
     💡 訪客即可使用，無需註冊登入
+  </div>
+
+  <!-- ================= 開發歷程彈窗（README 內容頁內呈現） ================= -->
+  <div id="devlog-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-[#102a43]/60 backdrop-blur-sm" onclick="if(event.target===this) closeDevLog()">
+    <div class="glass-panel rounded-3xl shadow-2xl border-2 border-[#102a43] w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden text-left">
+      <!-- 標題列 -->
+      <div class="bg-gradient-to-r from-[#102a43] via-[#1e3a5f] to-[#2b4c7e] px-4 sm:px-6 py-3.5 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[10px] text-amber-300 font-black tracking-widest">DEVELOPMENT LOG · 29 COMMITS</div>
+          <h2 class="font-serif font-black text-base sm:text-xl truncate">📖 開發歷程與版本紀錄</h2>
+        </div>
+        <button onclick="closeDevLog()" title="關閉" aria-label="關閉開發歷程"
+                class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-sm transition cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <!-- 分頁 -->
+      <div class="flex gap-1.5 px-3 sm:px-5 py-2 bg-slate-100 border-b border-slate-200 shrink-0 overflow-x-auto no-scrollbar">
+        <button class="devlog-tab active" data-tab="versions" onclick="switchDevLogTab('versions')">版本比較</button>
+        <button class="devlog-tab" data-tab="prompts" onclick="switchDevLogTab('prompts')">AI 協作提示詞</button>
+        <button class="devlog-tab" data-tab="tests" onclick="switchDevLogTab('tests')">測試與迭代修正</button>
+      </div>
+
+      <!-- 內容區 -->
+      <div class="p-4 sm:p-5 overflow-y-auto bg-white/95 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <!-- 分頁 1：版本比較 -->
+        <section id="devlog-versions" class="devlog-section space-y-4">
+          <p>本專案自 2026-12-15 建立初版，至 2026-12-28 完成 3D 崩潰修復、效能優化與學習入口擴充，共 <strong>29 次提交</strong>，由 57 KB 成長至 94 KB。</p>
+          <div>
+            <h3 class="font-black text-[#102a43] mb-2">🗂️ 五個開發階段</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="devlog-table">
+                <thead><tr><th>版本</th><th>Commit</th><th>日期</th><th>行數 / 大小</th><th>重點差異</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>v0 初始版</strong></td><td><code>ffb5ffa</code></td><td>12-15</td><td>1,001 行 / 57 KB</td><td>六大站資料、3D 客庄、雙軌鐵道、四節自強號、資訊卡、TTS、問答服務台</td></tr>
+                  <tr><td><strong>v1 場景與隧道</strong></td><td><code>c2e7fe3</code>～<code>da4e082</code></td><td>12-15</td><td>1,243～1,269 行</td><td>RWD、洞門偏移、第一站牌樓、第 5–6 站隧道山丘、油桐花避讓軌道</td></tr>
+                  <tr><td><strong>v2 動效與小動物</strong></td><td><code>97d4fe6</code>～<code>98969bb</code></td><td>12-15</td><td>1,295～1,440 行</td><td>站牌浮動／發光、側邊欄藍色主題（後回復）、三份 OpenCode 技能、五隻動態小動物</td></tr>
+                  <tr><td><strong>v3 崩潰修復與效能</strong></td><td><code>c547a7c</code></td><td>12-28</td><td>1,511 行 / 88 KB</td><td>修復 <code>ReferenceError</code>、真實隧道洞口、InstanceMesh、手機畫質、雙指縮放、站牌造型</td></tr>
+                  <tr><td><strong>v4 入口與版面</strong></td><td><code>22c710a</code>～<code>11d2ff8</code></td><td>12-28</td><td>1,546～1,578 行</td><td>左側欄收合／展開、第 4 個「即時口說練習」入口與訪客提示</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <h3 class="font-black text-[#102a43] mb-2">⚡ 關鍵比較：v2 → v3（穩定性與效能）</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="devlog-table">
+                <thead><tr><th>指標</th><th>修正前（98969bb）</th><th>修正後（c547a7c 起）</th></tr></thead>
+                <tbody>
+                  <tr><td>3D 初始化</td><td>終點山丘觸發 <code>tEnter is not defined</code>，頁面空白</td><td>正常顯示 6 立牌／6 卡／4 隧道，0 錯誤</td></tr>
+                  <tr><td>起／終點洞口</td><td>洞門埋在綠色山內（<code>t=0.02 / 0.98</code>）</td><td>於實際交會點（<code>t≈0.076 / 0.926</code>）挖出可見洞口</td></tr>
+                  <tr><td>Draw call</td><td>503</td><td>171 → 165（移除半圓拱環）→ <strong>159</strong>（移除立柱）</td></tr>
+                  <tr><td>批次化</td><td>181 枕木＋336 內壁＋22 樹木各自獨立 Mesh</td><td>改為 <code>InstancedMesh</code>；三角面維持 41,188</td></tr>
+                  <tr><td>手機畫質</td><td>DPR ≤ 2、陰影 2048²</td><td>DPR ≤ 1.5、陰影 1024²</td></tr>
+                  <tr><td>動畫與互動</td><td>按幀遞增、無雙指縮放</td><td>delta time 正規化、Pointer Events pinch zoom</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+            <h3 class="font-black text-[#b91c1c] mb-1.5">🚏 站牌造型三次迭代</h3>
+            <ol class="list-decimal list-inside space-y-1">
+              <li>初版：卡片＋HTML 短柱＋陰影，另有 3D 圓柱 → 旋轉時兩段透視錯位而折斷。</li>
+              <li>一體成型立柱：由同一投影連動元素計算長度與傾角 → 不折斷，但部分視角過長。</li>
+              <li>最終版：拿掉立柱，改在站牌下方加小倒三角向下箭頭（<code>.stand-arrow</code>）。</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- 分頁 2：AI 協作提示詞 -->
+        <section id="devlog-prompts" class="devlog-section hidden space-y-3">
+          <p>以下為 2026-12-28 與 AI 協作時的<strong>原始提示詞</strong>，依執行順序收錄（2026-12-15 的迭代則濃縮於 git commit 訊息）。</p>
+          <ol class="space-y-2">
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">01 · 健檢</span> <span class="font-mono">可以讀到這個資料夾的index.html並修正嗎</span> → 先做 JS 語法檢查與 3D 邏輯分析</li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">02 · 限定範圍</span> <span class="font-mono">只做 3D 場景/效能修正</span> → 避免更動 UI／排版</li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">03 · 同步確認</span> <span class="font-mono">目前在本端已修正 github也同步了嗎</span> → 確認本端與遠端狀態</li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">04 · 移除拱環</span> <span class="font-mono">有兩處隧道口有 半圓形的物體 可以移除嗎</span> → <code>c547a7c</code></li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">05 · 站牌一體化</span> <span class="font-mono">每一站的告示牌 可以一體成型嗎 旋轉畫面 會斷開 無法整根連在一起</span> → <code>c547a7c</code></li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">06 · 改倒三角</span> <span class="font-mono">拿掉立柱 用在站牌下 加入小小的倒三角形向下箭頭</span> → <code>c547a7c</code></li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">07 · 提交</span> <span class="font-mono">幫我提交跟同步</span> → commit + push <code>c547a7c</code></li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">08 · 新入口＋收合</span> <span class="font-mono">https://taihakka.tycg.gov.tw/translate 幫我加入這個功能 4.即時口說練習 並調整版面配置 網頁左邊的欄位可以製作收合功能</span> → <code>22c710a</code></li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">09 · 提交</span> <span class="font-mono">幫我</span> → commit + push <code>22c710a</code></li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">10 · 換網址＋訪客提示</span> <span class="font-mono">修改4.即時口說練習網址https://taihakka.tycg.gov.tw/home 滑鼠或平板觸碰到按鈕或提示用訪客即可使用功能</span> → <code>11d2ff8</code></li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">11 · 提交</span> <span class="font-mono">好幫我</span> → commit + push <code>11d2ff8</code></li>
+            <li class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><span class="font-black text-[#b91c1c]">12 · 整理文件</span> <span class="font-mono">我想知道開發歷程:補充版本的比較、AI協作提示詞、測試與迭代修正紀錄。可以幫我整理並寫入readme的檔案嗎</span> → 產生 <code>README.md</code></li>
+          </ol>
+          <p class="text-[11px] text-slate-500">協作原則：先精準定位程式碼再小範圍修改；遇到畫面異常以無頭瀏覽器擷取例外找出根因，不靠猜測。</p>
+        </section>
+
+        <!-- 分頁 3：測試與迭代修正 -->
+        <section id="devlog-tests" class="devlog-section hidden space-y-4">
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+            <h3 class="font-black text-[#102a43] mb-1">🧪 測試環境</h3>
+            <p>Chrome <code>--headless=new</code> + DevTools Protocol；桌機 1440×900、1366×768，手機 390×844（DPR 3）；監聽主控台例外，並以 <code>Runtime.evaluate</code> 檢查 DOM、<code>renderer.info</code>、計算樣式與滑鼠／觸控／pinch 互動。</p>
+          </div>
+          <div>
+            <h3 class="font-black text-[#102a43] mb-2">🔧 T1～T10 修正紀錄</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="devlog-table">
+                <thead><tr><th>編號</th><th>問題</th><th>根因與修正</th></tr></thead>
+                <tbody>
+                  <tr><td>T1</td><td>3D 頁面全空白</td><td><code>intervals.push({ tEnter, tExit: tEnd })</code> 誤用未定義變數 → 改為 <code>enterT</code></td></tr>
+                  <tr><td>T2</td><td>起／終點無洞口，列車穿山</td><td>洞門埋進山內 → 山丘納入顏色偵測挖洞，移除舊紅磚洞門</td></tr>
+                  <tr><td>T3</td><td>隧道口有半圓形物體</td><td><code>RingGeometry(..., 0, π)</code> 拱環 → 移除 <code>archOuter</code></td></tr>
+                  <tr><td>T4</td><td>旋轉時站牌立柱折斷</td><td>HTML 短柱與 3D 圓柱透視不一致 → 最終改為小倒三角箭頭</td></tr>
+                  <tr><td>T5</td><td>初始化／旋轉卡頓</td><td>重複弧長搜尋＋大量獨立 Mesh → 快取採樣點＋InstanceMesh，draw call 503→159</td></tr>
+                  <tr><td>T6</td><td>手機發熱</td><td>高 DPR 與大陰影貼圖＋每幀配置向量 → DPR ≤1.5、陰影 1024²、重用向量</td></tr>
+                  <tr><td>T7</td><td>拖曳卡住、雙指無效</td><td>缺少指標中斷處理 → <code>activePointers</code> Map＋pinch zoom＋中斷釋放</td></tr>
+                  <tr><td>T8</td><td>不同刷新率速度不一致</td><td>按幀遞增 → 改用 <code>THREE.Clock</code> delta time 正規化</td></tr>
+                  <tr><td>T9</td><td>新增第 4 按鈕後空間不足</td><td>按鈕列橫向捲動＋<code>--sidebar-shift</code> 連動標題列、底部列與鏡頭偏移</td></tr>
+                  <tr><td>T10</td><td>平板不易發現訪客可用</td><td>加「訪客可用」標籤＋hover／focus／touch 提示氣泡</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <h3 class="font-black text-[#047857] mb-1">✅ 最終驗證（commit 11d2ff8）</h3>
+            <p>JS 錯誤 <strong>0</strong>；6 個立牌各附 1 個倒三角箭頭、0 根立柱；4 處隧道交會；1440px 收合／展開位移與鏡頭偏移連動正常；390px 底部 6 站快捷列與 4 個入口正常；第 4 按鈕 hover／touch 皆顯示訪客提示。</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- 頁尾：導向完整 README -->
+      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">完整原文、原始提示詞與 29 筆 Commit 一覽見 <code>README.md</code></span>
+        <a href="https://github.com/oscar0129/haklearning#readme" target="_blank" rel="noopener noreferrer"
+           class="bg-[#102a43] hover:bg-[#1e3a5f] text-white font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+          <i class="fa-brands fa-github"></i>
+          <span>於 GitHub 查看完整 README</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+        </a>
+      </div>
+    </div>
   </div>
 
   <!-- 底部鐵道路線指示器（避開左側全高側邊欄） -->
@@ -1534,6 +1686,29 @@
         showSpeakingHint();
         hideSpeakingHint(2500);
       }
+    });
+
+    // 「開發歷程」頁內彈窗
+    function openDevLog() {
+      hideSpeakingHint(0);
+      document.getElementById('devlog-modal').classList.remove('hidden');
+    }
+
+    function closeDevLog() {
+      document.getElementById('devlog-modal').classList.add('hidden');
+    }
+
+    function switchDevLogTab(tab) {
+      document.querySelectorAll('.devlog-tab').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      document.querySelectorAll('.devlog-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `devlog-${tab}`);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDevLog();
     });
 
     function getDefaultRadius() {
