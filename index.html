@@ -160,6 +160,22 @@
       border: 1px solid rgba(255, 255, 255, 0.8);
     }
 
+    /* 左側欄收合／展開連動版面位移 */
+    :root { --sidebar-shift: 0px; }
+    @media (min-width: 1024px) { :root { --sidebar-shift: 18rem; } }
+    @media (min-width: 1280px) { :root { --sidebar-shift: 20rem; } }
+    body.sidebar-collapsed { --sidebar-shift: 0px; }
+
+    #main-header { left: var(--sidebar-shift); }
+    #bottom-route-bar { left: calc(var(--sidebar-shift) + 1rem); }
+    #sidebar-panel { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    body.sidebar-collapsed #sidebar-panel { transform: translateX(-100%); }
+
+    #sidebar-reopen-btn { display: none; }
+    @media (min-width: 1024px) {
+      body.sidebar-collapsed #sidebar-reopen-btn { display: flex; }
+    }
+
     /* 自訂捲軸 */
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(241, 245, 249, 0.8); border-radius: 10px; }
@@ -181,9 +197,14 @@
   <div id="labels-container" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
 
   <!-- ================= 左側全高精緻側邊欄（整合六大站設計與課程資訊） ================= -->
-  <aside class="hidden lg:flex fixed left-0 top-[5px] bottom-0 z-20 flex-col w-72 xl:w-80 bg-[#f8fafc]/95 backdrop-blur-md shadow-2xl border-r-2 border-[#102a43]/15 pointer-events-auto">
+  <aside id="sidebar-panel" class="hidden lg:flex fixed left-0 top-[5px] bottom-0 z-20 flex-col w-72 xl:w-80 bg-[#f8fafc]/95 backdrop-blur-md shadow-2xl border-r-2 border-[#102a43]/15 pointer-events-auto">
     <!-- 側邊欄頂部藍染靛藍與花布紅品牌標題區 -->
     <div class="p-4 bg-gradient-to-br from-[#102a43] via-[#1e3a5f] to-[#2b4c7e] text-white relative overflow-hidden shrink-0 shadow-md">
+      <!-- 收合左側欄按鈕 -->
+      <button onclick="toggleSidebar()" title="收合站點列表" aria-label="收合站點列表"
+              class="absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-xl bg-white/15 hover:bg-white/30 border border-white/25 flex items-center justify-center text-white text-xs transition active:scale-95 cursor-pointer">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
       <!-- 背景油桐花裝飾水印 -->
       <svg class="w-24 h-24 text-white/10 absolute -right-4 -bottom-4 pointer-events-none" viewBox="0 0 64 64" fill="currentColor">
         <path d="M32 10c4 0 7 8 5 16 8-2 16 1 16 5s-8 7-16 5c2 8-1 16-5 16s-7-8-5-16c-8 2-16-1-16-5s8-7 16-5c-2-8 1-16 5-16z"/>
@@ -224,8 +245,15 @@
     </div>
   </aside>
 
-  <!-- ================= 頂部標題與三大核心行動按鈕（避開左側全高側邊欄） ================= -->
-  <header class="fixed top-1.5 left-0 lg:left-72 xl:left-80 right-0 z-30 p-2 sm:p-3 lg:p-3.5 flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-2 pointer-events-none">
+  <!-- 側邊欄收合時的展開按鈕 -->
+  <button id="sidebar-reopen-btn" onclick="toggleSidebar()" title="展開站點列表" aria-label="展開站點列表"
+          class="fixed left-3 top-16 z-40 items-center gap-1.5 glass-panel hover:bg-white text-[#102a43] px-3 py-2 rounded-xl text-xs font-bold shadow-lg border border-[#102a43]/20 transition active:scale-95 cursor-pointer">
+    <i class="fa-solid fa-chevron-right text-[#b91c1c]"></i>
+    <span>站點列表</span>
+  </button>
+
+  <!-- ================= 頂部標題與核心行動按鈕（避開左側全高側邊欄） ================= -->
+  <header id="main-header" class="fixed top-1.5 left-0 lg:left-72 xl:left-80 right-0 z-30 p-2 sm:p-3 lg:p-3.5 flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-2 pointer-events-none">
     <!-- 左上精簡操作提示卡片 -->
     <div class="glass-panel rounded-2xl px-3 sm:px-3.5 py-2 shadow-lg flex items-center justify-between sm:justify-start gap-2.5 pointer-events-auto border-l-4 border-[#b91c1c] max-w-full">
       <div class="min-w-0">
@@ -244,7 +272,7 @@
     </div>
 
     <!-- 右上三大核心學習資源按鈕（1.導覽教學影片 → 2.線上學習網站 → 3.課後遊戲評量）+ 地圖控制 -->
-    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5 xl:pb-0 -mx-0.5 px-0.5">
+    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pointer-events-auto pb-0.5 xl:pb-0 -mx-0.5 px-0.5 min-w-0">
       <!-- 1. 導覽教學影片 -->
       <a href="https://youtu.be/KaVKydWiKMU" target="_blank" rel="noopener noreferrer"
          class="shrink-0 bg-gradient-to-r from-[#1e3a5f] to-[#102a43] hover:from-[#102a43] hover:to-slate-900 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 border border-sky-300/30">
@@ -264,6 +292,13 @@
          class="shrink-0 bg-gradient-to-r from-[#d97706] to-[#ea580c] hover:from-[#b45309] hover:to-[#c2410c] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 border border-yellow-200/50">
         <i class="fa-solid fa-dice text-yellow-200 text-sm"></i>
         <span>3. 課後遊戲評量</span>
+      </a>
+
+      <!-- 4. 即時口說練習（桃園市政府客家語即時翻譯） -->
+      <a href="https://taihakka.tycg.gov.tw/translate" target="_blank" rel="noopener noreferrer"
+         class="shrink-0 bg-gradient-to-r from-[#047857] to-[#059669] hover:from-[#065f46] hover:to-[#047857] text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md flex items-center gap-1.5 transition active:scale-95 border border-emerald-200/60">
+        <i class="fa-solid fa-microphone text-emerald-200 text-sm"></i>
+        <span>4. 即時口說練習</span>
       </a>
 
       <div class="h-6 w-px bg-slate-300 mx-0.5 shrink-0"></div>
@@ -386,7 +421,7 @@
   </div>
 
   <!-- 底部鐵道路線指示器（避開左側全高側邊欄） -->
-  <div class="hidden lg:flex fixed bottom-4 left-4 lg:left-[19.5rem] xl:left-[21rem] z-20 glass-panel rounded-2xl px-3.5 py-2 shadow-md items-center gap-2 text-[11px] lg:text-xs font-bold text-[#102a43] pointer-events-none border border-[#102a43]/15 max-w-[calc(100vw-2rem)] lg:max-w-none">
+  <div id="bottom-route-bar" class="hidden lg:flex fixed bottom-4 left-4 lg:left-[19.5rem] xl:left-[21rem] z-20 glass-panel rounded-2xl px-3.5 py-2 shadow-md items-center gap-2 text-[11px] lg:text-xs font-bold text-[#102a43] pointer-events-none border border-[#102a43]/15 max-w-[calc(100vw-2rem)] lg:max-w-none">
     <span class="text-[#b91c1c] truncate">🚆 自強號鐵道：隧道出口 → 第一站至第六站 → 隧道入口</span>
   </div>
 
@@ -1452,9 +1487,15 @@
 
     // 7. 選擇特定站點並聚焦 3D 鏡頭與資訊卡片
     function getResponsiveCameraOffsetX() {
+      if (document.body.classList.contains('sidebar-collapsed')) return 0;
       if (window.innerWidth >= 1280) return -1.5; // xl sidebar
       if (window.innerWidth >= 1024) return -1.2; // lg sidebar
       return 0; // mobile/tablet no sidebar
+    }
+
+    function toggleSidebar() {
+      document.body.classList.toggle('sidebar-collapsed');
+      labelsDirty = true;
     }
 
     function getDefaultRadius() {
@@ -1612,7 +1653,7 @@
       if (q.includes('對象') || q.includes('適合')) {
         return '🎓 適用對象為<strong>客語初學者／國中學生（或大學生）</strong>，具備基礎華語閱讀與電腦/平板操作能力即可，完全不需客語基礎！';
       }
-      return '🌸 你可以點擊上方按鈕觀看<strong>「1. 導覽教學影片」</strong>、進入<strong>「2. 線上學習網站」</strong>或挑戰<strong>「3. 課後遊戲評量」</strong>，也可以點選左側或地圖上的第一站至第六站立牌查看完整設計內容喔！';
+      return '🌸 你可以點擊上方按鈕觀看<strong>「1. 導覽教學影片」</strong>、進入<strong>「2. 線上學習網站」</strong>、挑戰<strong>「3. 課後遊戲評量」</strong>或使用<strong>「4. 即時口說練習」</strong>，也可以點選左側或地圖上的第一站至第六站立牌查看完整設計內容喔！';
     }
 
     // 10. 3D 相機互動控制與動畫主迴圈
