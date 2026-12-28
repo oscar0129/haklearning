@@ -13,7 +13,7 @@
 | 前端技術 | Tailwind CSS CDN、Three.js r128、Google Fonts（Noto Serif/Sans TC）、Font Awesome 6.4 |
 | 執行方式 | 直接以瀏覽器開啟 `index.html`（需連網載入 CDN） |
 | 遠端儲存庫 | `https://github.com/oscar0129/haklearning.git`（分支 `main`） |
-| 文件大小演變 | 57,368 bytes（初版）→ 94,190 bytes（現行，1,578 行） |
+| 文件大小演變 | 57,368 bytes（初版）→ 110,617 bytes（現行，2,020 行） |
 | 製作團隊 | 楊采霖 T11455110（客語語料／音檔）、曹桑瑋 T11455116（網站互動／題庫）、黃麟雁 T11455109（文件／影片／插畫） |
 
 ### 主要互動功能
@@ -21,18 +21,19 @@
 - **3D 微縮客庄**：圓形木質底座、起伏茶園山丘、客家三合院、勝興木造車站、龍騰斷橋、起點牌樓、油桐花樹、五隻動態小動物，以及沿 Catmull-Rom 曲線行駛的四節自強號列車。
 - **隧道系統**：以「軌道是否進入綠色山體」自動偵測交會區間，動態挖出通道並建立石砌洞門與內壁。
 - **六大站點**：左側桌面側邊欄（可收合）、手機／平板底部快捷列、3D 浮動站牌（卡片＋小倒三角箭頭），點擊可聚焦鏡頭、開啟詳情卡片並朗讀。
-- **四個核心學習入口**：
+- **五個核心操作入口**（頂部按鈕列，可橫向捲動）：
   1. 導覽教學影片：<https://youtu.be/KaVKydWiKMU>
   2. 線上學習網站：<https://haklearning-offfht4v.manus.space/>
   3. 課後遊戲評量：<https://oscar0129.github.io/hakka-monopoly/>
   4. 即時口說練習：<https://taihakka.tycg.gov.tw/home>（附「訪客可用」標籤與滑鼠／觸碰提示）
-- **其他**：總覽探索地圖、語音導覽開關、客語職涯任務服務台（問答小幫手）、拖曳旋轉／滾輪與雙指縮放。
+  5. 開發歷程：頁內彈窗，分「版本比較／AI 協作提示詞／測試與迭代修正」三頁，頁尾可連結至 GitHub 完整 README
+- **其他**：總覽探索地圖與語音導覽開關（置於右下角「客語職涯任務服務台」正上方）、問答小幫手、拖曳旋轉／滾輪與雙指縮放。
 
 ---
 
 ## 2. 開發歷程與版本比較
 
-共 **29 次提交**，依時間與性質分成四個主要階段：
+截至 `cfcd722` 共 **32 次提交**，依時間與性質分成五個主要階段：
 
 ### 階段對照表
 
@@ -42,7 +43,7 @@
 | **v1 場景與隧道迭代** | `c2e7fe3` ～ `da4e082` | 2026-12-15 | 1,243～1,269 行 / 72～74 KB | RWD 調整、洞門偏移、起／終點隧道嘗試、第一站牌樓、第 5–6 站隧道山丘、油桐花與軌道避讓 |
 | **v2 視覺動效與小動物** | `97d4fe6` ～ `98969bb` | 2026-12-15 | 1,295～1,440 行 / 75～85 KB | 站牌浮動／發光動畫、側邊欄藍色主題（後回復）、OpenCode 專案技能、五隻動態小動物（兔子／石虎／五色鳥／山羌） |
 | **v3 3D 崩潰修復與效能** | `c547a7c` | 2026-12-28 | 1,511 行 / 88 KB | 修復初始化 `ReferenceError`、起／終點真實洞口、移除半圓拱環、InstanceMesh 批次化、手機畫質調節、雙指縮放、站牌一體化 |
-| **v4 入口與版面擴充** | `22c710a` ～ `11d2ff8` | 2026-12-28 | 1,546～1,578 行 / 90～92 KB | 左側欄收合／展開、第 4 個「即時口說練習」入口與訪客提示 |
+| **v4 入口與版面擴充** | `22c710a` ～ `cfcd722` | 2026-12-28 | 1,546～2,020 行 / 90～108 KB | 左側欄收合／展開、第 4 個「即時口說練習」與訪客提示、第 5 個「開發歷程」頁內彈窗、地圖與語音控制移至任務服務台上方 |
 
 ### 關鍵版本比較：v2 → v3（效能與穩定性）
 
@@ -85,7 +86,12 @@
 | 9 | `幫我` | commit `22c710a` 並 push |
 | 10 | `修改4.即時口說練習網址https://taihakka.tycg.gov.tw/home 滑鼠或平板觸碰到按鈕或提示用訪客即可使用功能` | 更新網址＋訪客提示氣泡／標籤 → `11d2ff8` |
 | 11 | `好幫我` | commit `11d2ff8` 並 push |
-| 12 | `我想知道開發歷程:補充版本的比較、AI協作提示詞、測試與迭代修正紀錄。可以幫我整理並寫入readme的檔案嗎` | 整理本 README |
+| 12 | `我想知道開發歷程:補充版本的比較、AI協作提示詞、測試與迭代修正紀錄。可以幫我整理並寫入readme的檔案嗎` | 整理本 README → `463d9d1` |
+| 13 | `好 另外我有一個問題 我想讓瀏覽者也知道這個檔案的內容 你有什麼建議呢` | 提交 README，並評估四種讓瀏覽者看到 README 的做法 → 推薦「頁內彈窗＋GitHub 連結」 |
+| 14 | `先測試A就好` | 實作「📖 開發歷程」分頁彈窗並實測 → `aa6e252` |
+| 15 | `同步` | commit + push `aa6e252` |
+| 16 | `開發歷程變成5.開發歷程 總覽探索地圖 以及語音開關 請放到任務服務台上方` | 按鈕改為「5. 開發歷程」，地圖／語音控制移至右下角服務台上方 → `cfcd722` |
+| 17 | `推送 並更新readme` | commit + push `cfcd722`，同步更新本 README |
 
 ### 協作方式筆記
 
@@ -106,7 +112,7 @@
 | 桌面視角 | 1440×900（DPR 1）、1366×768 |
 | 行動視角 | 390×844（DPR 3，mobile emulation） |
 | 觀測方式 | 監聽 `Runtime.consoleAPICalled`、`Runtime.exceptionThrown`；用 `Runtime.evaluate` 讀取 DOM、`renderer.info`、變數與計算樣式 |
-| 互動模擬 | `selectModule()`、`resetCamera()`、`toggleChat()`、`askQuickQuestion()`、`toggleSidebar()`、PointerEvent（滾輪／pinch／touch）、MouseEvent hover |
+| 互動模擬 | `selectModule()`、`resetCamera()`、`toggleChat()`、`askQuickQuestion()`、`toggleSidebar()`、`toggleTTS()`、`openDevLog()`／`switchDevLogTab()`、PointerEvent（滾輪／pinch／touch）、MouseEvent hover、Escape 鍵 |
 
 ### 修正紀錄
 
@@ -122,14 +128,16 @@
 | T8 | 不同 refresh rate 列車速度不一致 | `trainProgress += 0.0012` 按幀遞增 | 改用 `THREE.Clock` delta time（`dt * 0.072`，60fps 等效），並正規化鏡頭 lerp |
 | T9 | 新增第 4 按鈕後桌面標題列空間不足／overflow | 按鈕數增加 | 按鈕列加 `min-w-0` 維持橫向捲動；左側欄收合時以 `--sidebar-shift` 連動標題列 `320px→0px`、底部路線列 `336px→16px`、站點鏡頭偏移 `-1.5→0` |
 | T10 | 平板不易發現即時口說練習無需登入 | 單純連結無法傳達訪客權限 | 加「訪客可用」標籤＋最上層浮動提示氣泡（hover／focus／touch 觸發，原生 title 輔助） |
+| T11 | GitHub README 內容無法在互動網頁內直接看到 | `file://` 直接開啟時 `fetch('README.md')` 受 CORS 限制，且需額外 Markdown 解析器 | 改於 `index.html` 內嵌分頁彈窗（版本比較／提示詞／測試紀錄）＋GitHub 原文連結，支援 ✕／背景／Esc 關閉 → `aa6e252` |
+| T12 | 按鈕編號不連續、地圖控制與語音開關佔用頂部空間 | 開發歷程加入後頂部列按鈕過多 | 「5. 開發歷程」補齊編號；地圖與語音控制改為右下角玻璃擬態列，固定於任務服務台上方；手機站點列上移至 `bottom-[7.5rem]` 避免重疊 → `cfcd722` |
 
-### 最終驗證結果（commit `11d2ff8`）
+### 最終驗證結果（commit `cfcd722`）
 
 - JS 錯誤／例外：**0**
-- 3D 立牌：6 個（各附 1 個倒三角箭頭、0 根立柱）
-- 隧道交會：4 處（`0.01–0.076`、`0.589–0.663`、`0.866–0.962`、`0.926–0.99`）
-- 桌面 1440px：側邊欄收合／展開位移、展開按鈕顯示、`getResponsiveCameraOffsetX()` 連動皆正確
-- 手機 390px：左側欄隱藏、底部 6 站快捷列、4 個連結可橫向捲動
+- 3D 立牌：6 個（各附 1 個倒三角箭頭、0 根立柱）；隧道交會 4 處（`0.01–0.076`、`0.589–0.663`、`0.866–0.962`、`0.926–0.99`）
+- 桌面 1440px：側邊欄收合／展開位移與鏡頭偏移連動正確；地圖控制列 `778–824px` 位於任務服務台按鈕 `832–884px` 上方；5 個頂部入口編號 1～5 正確
+- 手機 390px DPR3：站點列 `686–724px`、地圖控制 `734–780px`、服務台 `788–836px`，三者無重疊
+- 開發歷程彈窗：桌面／手機皆正常開啟與切換三分頁（3 表 21 列／12 條提示詞／10 條修正），Esc 與背景點擊可關閉，頁尾連結 `https://github.com/oscar0129/haklearning#readme` 正確
 - 第 4 按鈕：href 為 `https://taihakka.tycg.gov.tw/home`，hover／touch 皆顯示「💡 訪客即可使用，無需註冊登入」
 
 ---
@@ -147,6 +155,9 @@
 
 | Commit | 日期 | 訊息 |
 | --- | --- | --- |
+| `cfcd722` | 2026-12-28 | Renumber devlog button and move map/TTS controls above chat |
+| `aa6e252` | 2026-12-28 | Add in-page development log modal with README highlights |
+| `463d9d1` | 2026-12-28 | Add development history, version comparison, AI prompts and test log |
 | `11d2ff8` | 2026-12-28 | Update speaking practice URL and add guest-access hint |
 | `22c710a` | 2026-12-28 | Add live speaking practice link and collapsible sidebar |
 | `c547a7c` | 2026-12-28 | Fix 3D init crash, tunnel portals, station markers and render performance |
